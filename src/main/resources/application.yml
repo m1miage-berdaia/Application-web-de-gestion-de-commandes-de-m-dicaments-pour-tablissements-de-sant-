@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: "PI-GROMED"
+
+  datasource:
+    username: postgres
+    password: postgres
+    url: "jdbc:postgresql://localhost:5432/postgres"
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+        highlight_sql: true
+        connection:
+          pool_size: 10
+logging:
+  level:
+    root: info
+    web: debug
+    org:
+      hibernate:
+        sql: debug
