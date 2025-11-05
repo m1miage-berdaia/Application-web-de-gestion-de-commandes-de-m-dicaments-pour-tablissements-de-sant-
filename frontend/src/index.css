@@ -1,0 +1,18 @@
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap");
+
+* {
+  font-family: "Open Sans", sans-serif;
+  scroll-behavior: smooth;
+}
+
+@import "tailwindcss";
+
+@theme {
+--color-sheen-green: #6ce200ff;
+--color-dark-pastel-green: #38bd4fff;
+--color-green-pigment: #2daa55ff;
+--color-shamrock-green: #21975aff;
+--color-cerulean-crayola: #1ea7cfff;
+--color-blue-jeans: #38b6ffff;
+
+}
