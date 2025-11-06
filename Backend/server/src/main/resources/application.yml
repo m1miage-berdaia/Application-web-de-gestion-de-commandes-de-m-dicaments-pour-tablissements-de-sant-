@@ -3,6 +3,7 @@ spring:
     username: ${ORACLE_USER:login}
     password: ${ORACLE_PASSWORD:password}
     url: "jdbc:oracle:thin:@im2ag-oracle.univ-grenoble-alpes.fr:1521/im2ag"
+
   jpa:
     hibernate:
       ddl-auto: create-drop
