@@ -1,9 +1,16 @@
+import { lazy, Suspense } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+
+const Home = lazy(() => import("./pages/Home"));
 
 function App() {
   return (
-    <>
-      <p className="font-bold">Bienvenue dans l'application Gromed</p>
-    </>
+    <Suspense fallback={<div>Loading...</div>}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
+    </Suspense>
   );
 }
 
