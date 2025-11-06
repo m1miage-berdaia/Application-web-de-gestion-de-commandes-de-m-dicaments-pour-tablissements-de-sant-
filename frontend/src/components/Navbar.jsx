@@ -1,0 +1,84 @@
+import { styles } from "../styles";
+import * as images from "../assets";
+import { useState } from "react";
+
+export const Navbar = () => {
+  const user = true;
+  const [showMenu, setShowMenu] = useState(false);
+  return (
+    <nav
+      className={`border-b border-black/20 backdrop-blur ${styles.paddingX} w-full flex items-center justify-between py-1 fixed top-0 z-20`}
+    >
+      <img
+        src={images.logo}
+        alt="Logo"
+        className="h-[50px] hover:cursor-pointer"
+        onClick={() => (window.location.href = "/")}
+      />
+      {user ? (
+        <>
+          <div>
+            <ul className="list-none flex flex-row items-center justify-end flex-1 gap-12 font-normal text-[15px]">
+              <li className="font-medium flex fex-row gap-2 items-end justify-center py-2 px-6 hover:cursor-pointer hover:bg-black/10 rounded-md transition-all">
+                <img
+                  src={images.bag_icon}
+                  alt="home_icon"
+                  className="w-[25px]"
+                />
+                <a href="/">Acceuil</a>
+              </li>
+              <li className="font-medium flex fex-row gap-2 items-end justify-center py-2 px-6 hover:cursor-pointer hover:bg-black/10 rounded-md transition-all">
+                <img
+                  src={images.cart_icon}
+                  alt="home_icon"
+                  className="w-[25px]"
+                />
+                <a href="/panier">Panier</a>
+              </li>
+              <li className="font-medium flex fex-row gap-2 items-end justify-center py-2 px-6 hover:cursor-pointer hover:bg-black/10 rounded-md transition-all">
+                <img
+                  src={images.contact_icon}
+                  alt="home_icon"
+                  className="w-[25px]"
+                />
+                <a href="/contact">Contact</a>
+              </li>
+            </ul>
+          </div>
+          <div
+            className="relative flex flex-row items-end justify-center gap-2 hover:cursor-pointer"
+            onClick={() => setShowMenu(!showMenu)}
+          >
+            <div className="p-1 rounded-full bg-sheen-green">
+              <img src={images.profile_icon} alt="profile" className="w-5" />
+            </div>
+            <p className="text-[15px] font-medium">Utilisateur</p>
+          </div>
+          {showMenu ? (
+            <div className="text-[15px] rounded-md absolute top-16 w-[200px] right-4 border-2 border-black/10 shadow-lg flex flex-col items-start justify-center">
+              <a
+                href="/profile"
+                className="w-full px-4 py-2 hover:bg-black/10 transition-all font-medium "
+              >
+                Mon Profile
+              </a>
+              <a
+                href="/logout"
+                className="w-full px-4 py-2 hover:bg-black/10 transition-all font-medium"
+              >
+                Se Déconnecter
+              </a>
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <button
+          className="w-[150px] text-[15px] font-semibold bg-sheen-green py-2 rounded-full hover:cursor-pointer hover:bg-dark-pastel-green transition-all"
+          onClick={() => (window.location.href = "/login")}
+        >
+          Se connecter
+        </button>
+      )}
+    </nav>
+  );
+};
