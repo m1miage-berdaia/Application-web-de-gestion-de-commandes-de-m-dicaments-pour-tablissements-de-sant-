@@ -24,7 +24,7 @@ data class SpecialiteEntity(
     @OneToMany(mappedBy = "specialite")
     val references: Set<ReferenceEntity>,
 
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.ORDINAL)
     @Column(name = "TYPE_GENERIQUE", nullable = false)
     val typegenerique:TypeGenerique,
 

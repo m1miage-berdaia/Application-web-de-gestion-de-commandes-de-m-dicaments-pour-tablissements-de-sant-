@@ -10,7 +10,7 @@ data class IndisponibiliteEntity(
     val idIndisponibilite: Long ,
     val dateDebut: LocalDate,
     val dateFin: LocalDate,
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.ORDINAL)
     @Column(name = "STATUT", nullable = false)
     var statut: StatutIndisponibilite,
     @ManyToOne

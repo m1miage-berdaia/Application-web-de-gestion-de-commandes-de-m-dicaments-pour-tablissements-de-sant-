@@ -6,8 +6,11 @@ import jakarta.persistence.*
 data class SubstanceEntity(
     @Id
     val codeSubstance: Long,
+    @Column(length = 1000)
     val nomSubstance: String,
+    @Column(nullable = true,length = 1000)
     val dosage: String,
+    @Column(nullable = true,length = 1000)
     val reference :String,
 
     @Enumerated(EnumType.STRING)

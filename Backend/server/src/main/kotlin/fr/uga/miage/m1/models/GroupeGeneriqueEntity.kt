@@ -3,8 +3,8 @@ import jakarta.persistence.*
 @Entity
 data class GroupeGeneriqueEntity(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val idGroupe: Long ,
+    val idGroupe: Long,
+    @Column(length = 1000)
     val libelleGroupe: String,
     @OneToMany(mappedBy = "groupeGenerique")
     val specialites: Set<SpecialiteEntity>
