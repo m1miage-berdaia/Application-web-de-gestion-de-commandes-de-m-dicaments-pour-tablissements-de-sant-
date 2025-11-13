@@ -1,15 +1,27 @@
 spring:
   datasource:
-    username: ${ORACLE_USER:login}
-    password: ${ORACLE_PASSWORD:password}
     url: "jdbc:oracle:thin:@im2ag-oracle.univ-grenoble-alpes.fr:1521/im2ag"
+    username: ${ORACLE_USER}
+    password: ${ORACLE_PASSWORD}
+    driver-class-name: oracle.jdbc.OracleDriver
+
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
     properties:
       hibernate:
         show_sql: true
         format_sql: true
         highlight_sql: true
-        connection:
-          pool_size: 10
+
+  docker:
+    compose:
+      enabled: false
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE

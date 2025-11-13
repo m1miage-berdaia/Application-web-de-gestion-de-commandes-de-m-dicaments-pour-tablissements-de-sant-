@@ -5,6 +5,7 @@ data class ReferenceEntity(
     @Id
     @Column(name = "CIP")
     val cip: Long,
+    @Column(length = 1000)
     val libelleReference: String,
     val prix: Double,
     var stockPhysique: Int,

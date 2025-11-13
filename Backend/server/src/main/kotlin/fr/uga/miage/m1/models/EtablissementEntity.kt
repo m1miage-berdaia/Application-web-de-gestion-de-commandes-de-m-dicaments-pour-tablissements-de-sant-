@@ -12,6 +12,7 @@ data class EtablissementEntity(
     @Enumerated(EnumType.STRING)
     @Column(name = "TYPE_ETABLISSEMENT", nullable = false)
     val type: TypeEtablissement,
+    @Column(length = 1000)
     val adresse: String? = null,
     val codePostal: Int? = null,
     val email: String? = null,
