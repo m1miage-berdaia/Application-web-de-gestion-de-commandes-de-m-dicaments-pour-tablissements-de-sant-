@@ -25,7 +25,7 @@ export const Navbar = () => {
                   alt="home_icon"
                   className="w-[25px]"
                 />
-                <a href="/">Acceuil</a>
+                <a href="/catalogue">Catalogue</a>
               </li>
               <li className="font-medium flex fex-row gap-2 items-end justify-center py-2 px-6 hover:cursor-pointer hover:bg-black/10 rounded-md transition-all">
                 <img
@@ -49,10 +49,14 @@ export const Navbar = () => {
             className="relative flex flex-row items-end justify-center gap-2 hover:cursor-pointer"
             onClick={() => setShowMenu(!showMenu)}
           >
-            <div className="p-1 rounded-full bg-sheen-green">
-              <img src={images.profile_icon} alt="profile" className="w-5" />
-            </div>
             <p className="text-[15px] font-medium">Utilisateur</p>
+            <div className="w-5 h-[25px] flex items-center justify-center">
+              <img
+                src={`${showMenu ? images.close_icon : images.arrow}`}
+                alt="icon"
+                className={`${showMenu ? "w-full" : "w-[15px]"}`}
+              />
+            </div>
           </div>
           {showMenu ? (
             <div className="text-[15px] rounded-md absolute top-16 w-[200px] right-4 border-2 border-black/10 shadow-lg flex flex-col items-start justify-center">
@@ -61,6 +65,12 @@ export const Navbar = () => {
                 className="w-full px-4 py-2 hover:bg-black/10 transition-all font-medium "
               >
                 Mon Profile
+              </a>
+              <a
+                href="/etablissement"
+                className="w-full px-4 py-2 hover:bg-black/10 transition-all font-medium"
+              >
+                Mon Établissement
               </a>
               <a
                 href="/logout"

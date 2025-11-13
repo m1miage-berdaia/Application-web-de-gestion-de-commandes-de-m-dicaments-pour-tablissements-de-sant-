@@ -4,6 +4,11 @@ import { Navbar } from "./components/Navbar";
 
 const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
+const Catalogue = lazy(() => import("./pages/Catalogue"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Etablissement = lazy(() => import("./pages/Etablissement"));
+const Panier = lazy(() => import("./pages/Panier"));
+const Contact = lazy(() => import("./pages/Contact"));
 
 function App() {
   return (
@@ -13,6 +18,11 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/catalogue" element={<Catalogue />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/etablissement" element={<Etablissement />} />
+          <Route path="/panier" element={<Panier />} />
+          <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </Suspense>
