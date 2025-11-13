@@ -16,6 +16,7 @@ data class EtablissementEntity(
     val adresse: String? = null,
     val codePostal: Int? = null,
     val email: String? = null,
+
     @OneToMany(mappedBy = "etablissement")
     val employes: Set<EmployeEntity>
 )
