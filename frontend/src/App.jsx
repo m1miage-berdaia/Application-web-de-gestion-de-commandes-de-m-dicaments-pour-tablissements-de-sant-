@@ -1,6 +1,9 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { Navbar } from "./components/Navbar";
+import CommandeType from "./pages/CommandeType";
+import CommandeTypeDetails from "./pages/CommandeTypeDetails";
+
 
 const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
@@ -9,6 +12,7 @@ const Profile = lazy(() => import("./pages/Profile"));
 const Etablissement = lazy(() => import("./pages/Etablissement"));
 const Panier = lazy(() => import("./pages/Panier"));
 const Contact = lazy(() => import("./pages/Contact"));
+
 
 function App() {
   return (
@@ -24,7 +28,10 @@ function App() {
           <Route path="/etablissement" element={<Etablissement />} />
           <Route path="/panier" element={<Panier />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/commande-type" element={<CommandeType />} />
+          <Route path="/commande-type/:id" element={<CommandeTypeDetails />} />
           <Route path="*" element={<Navigate to="/" />} />
+         
         </Routes>
       </Suspense>
     </div>
