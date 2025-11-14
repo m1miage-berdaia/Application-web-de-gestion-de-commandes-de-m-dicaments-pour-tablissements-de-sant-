@@ -3,7 +3,6 @@ package fr.uga.miage.m1.adapters.out.jpa
 import fr.uga.miage.m1.domain.models.Employe
 import fr.uga.miage.m1.domain.ports.out.EmployeRepositoryPort
 import fr.uga.miage.m1.mappers.EmployeMapper
-import fr.uga.miage.m1.models.EtablissementEntity
 import org.springframework.stereotype.Component
 
 @Component

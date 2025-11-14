@@ -7,5 +7,5 @@ import org.springframework.stereotype.Repository
 
 @Repository
 interface JpaEtablissementRepository : JpaRepository<EtablissementEntity, Long>{
-    fun findBySiret(Siret: Long): EtablissementEntity?
+    fun findBySiret(siret: Long): EtablissementEntity?
 }
