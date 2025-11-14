@@ -6,6 +6,7 @@ import fr.uga.miage.m1.request.RegisterRequest
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
+import jakarta.validation.Valid
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
@@ -26,7 +27,7 @@ interface AuthEndpoints {
         ]
     )
     @PostMapping("/register")
-    fun register(@RequestBody req: RegisterRequest): ResponseEntity<Any>
+    fun register(@Valid @RequestBody req: RegisterRequest): ResponseEntity<Any>
 
     @Operation(summary = "Connexion (login)", description = "Connexion d'un employé et récupération d'un token JWT.")
     @ApiResponses(
@@ -36,5 +37,5 @@ interface AuthEndpoints {
         ]
     )
     @PostMapping("/login")
-    fun login(@RequestBody req: LoginRequest): ResponseEntity<Any>
+    fun login(@Valid @RequestBody req: LoginRequest): ResponseEntity<Any>
 }

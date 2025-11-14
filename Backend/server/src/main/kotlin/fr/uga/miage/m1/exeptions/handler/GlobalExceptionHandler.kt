@@ -4,6 +4,7 @@ import fr.uga.miage.m1.exeptions.rest.EmailAlreadyUsedException
 import fr.uga.miage.m1.exeptions.rest.InvalidCredentialsException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import java.time.LocalDateTime
@@ -34,6 +35,21 @@ class GlobalExceptionHandler {
             path = ""
         )
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body)
+    }
+    @ExceptionHandler(IllegalArgumentException::class)
+    fun handleIllegalArgument(ex: IllegalArgumentException): ResponseEntity<Map<String, String>> {
+        return ResponseEntity
+            .status(HttpStatus.BAD_REQUEST)
+            .body(mapOf("error" to (ex.message ?: "Invalid request")))
+    }
+    @ExceptionHandler(MethodArgumentNotValidException::class)
+    fun handleValidationErrors(ex: MethodArgumentNotValidException): ResponseEntity<Map<String, Any>> {
+        val errors = ex.bindingResult.fieldErrors.associate {
+            it.field to (it.defaultMessage ?: "Invalid value")
+        }
+        return ResponseEntity
+            .status(HttpStatus.BAD_REQUEST)
+            .body(mapOf("errors" to errors))
     }
 }
 data class ErrorResponse(
