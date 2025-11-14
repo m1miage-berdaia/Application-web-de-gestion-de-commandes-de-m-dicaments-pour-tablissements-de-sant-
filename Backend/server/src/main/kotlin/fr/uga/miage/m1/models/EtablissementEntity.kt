@@ -6,7 +6,7 @@ import jakarta.persistence.*
 @Entity
 data class EtablissementEntity(
     @Id
-    val nSiret: Long,
+    val siret: Long,
     @Column( length = 50, nullable = false)
     val nomEtablissement: String,
     @Enumerated(EnumType.ORDINAL)

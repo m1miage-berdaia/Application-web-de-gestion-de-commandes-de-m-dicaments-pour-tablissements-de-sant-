@@ -4,7 +4,7 @@ import jakarta.persistence.*
 data class EmployeEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val idEmploye: Long,
+    val idEmploye: Long?=null,
     val nomEmploye: String,
     val prenomEmploye: String,
     val email: String,
@@ -13,5 +13,7 @@ data class EmployeEntity(
     @JoinColumn(name = "N_SIRET", nullable = false)
     val etablissement: EtablissementEntity,
     @OneToMany(mappedBy = "employe")
-    val commandes: Set<CommandeEntity>
+    val commandes: Set<CommandeEntity> = emptySet(),
+    @Column(nullable = false)
+    val encryptedPassword: String
 )

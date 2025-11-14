@@ -14,7 +14,7 @@ data class CommandeEntity(
     val nomType: String? = null,
     val dateCommande: LocalDate,
 
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.ORDINAL)
     @Column(name = "ETAT", nullable = false)
     var etat: EtatCommande,
 

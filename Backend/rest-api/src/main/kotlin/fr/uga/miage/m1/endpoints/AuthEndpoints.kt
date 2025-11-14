@@ -1,0 +1,40 @@
+package fr.uga.miage.m1.endpoints
+
+
+import fr.uga.miage.m1.request.LoginRequest
+import fr.uga.miage.m1.request.RegisterRequest
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
+import io.swagger.v3.oas.annotations.responses.ApiResponses
+import io.swagger.v3.oas.annotations.tags.Tag
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.*
+
+@Tag(
+    name = "Authentification",
+    description = "Endpoints pour l'inscription et la connexion des employés."
+)
+@RestController
+@RequestMapping("/api/auth")
+interface AuthEndpoints {
+
+    @Operation(summary = "Enregistrer un employé", description = "Enregistre un nouvel employé (register).")
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "201", description = "Employé créé avec succès."),
+            ApiResponse(responseCode = "409", description = "Email déjà utilisé.")
+        ]
+    )
+    @PostMapping("/register")
+    fun register(@RequestBody req: RegisterRequest): ResponseEntity<Any>
+
+    @Operation(summary = "Connexion (login)", description = "Connexion d'un employé et récupération d'un token JWT.")
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Connexion réussie, token retourné."),
+            ApiResponse(responseCode = "401", description = "Identifiants invalides.")
+        ]
+    )
+    @PostMapping("/login")
+    fun login(@RequestBody req: LoginRequest): ResponseEntity<Any>
+}

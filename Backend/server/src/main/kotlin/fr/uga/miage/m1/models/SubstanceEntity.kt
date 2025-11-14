@@ -13,7 +13,7 @@ data class SubstanceEntity(
     @Column(nullable = true,length = 1000)
     val reference :String,
 
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.ORDINAL)
     @Column(name = "NATURE")
     val nature: NatureSubstance,
     @ManyToMany
