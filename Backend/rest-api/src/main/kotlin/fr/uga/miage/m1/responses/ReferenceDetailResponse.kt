@@ -8,9 +8,3 @@ data class ReferenceDetailResponse(
     val stockLogique: Int,
     val specialite: SpecialiteResponse?
 )
-
-
-
-
-
-

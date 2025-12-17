@@ -1,6 +1,7 @@
 package fr.uga.miage.m1.adapters.out.jpa
 
 import fr.uga.miage.m1.domain.models.Employe
+import fr.uga.miage.m1.domain.models.EmployeInfo
 import fr.uga.miage.m1.domain.ports.out.EmployeRepositoryPort
 import fr.uga.miage.m1.mappers.EmployeMapper
 import fr.uga.miage.m1.models.EmployeEntity
@@ -12,7 +13,8 @@ import reactor.core.publisher.Mono
 class EmployeRepositoryAdapter(
     private val jpaEmployeRepository: JpaEmployeRepository,
     private val etablissementRepo: JpaEtablissementRepository,
-    private val mapper: EmployeMapper
+    private val mapper: EmployeMapper,
+    private val jpaEmployeRepositoryImpl: JpaEmployeRepositoryImpl
 ) : EmployeRepositoryPort {
 
     override fun save(employe: Employe): Mono<Employe> {
@@ -33,4 +35,7 @@ class EmployeRepositoryAdapter(
 
     override fun existsByEmail(email: String): Mono<Boolean> =
         jpaEmployeRepository.existsByEmail(email)
+    override fun findInfoByEmail(email: String): Mono<EmployeInfo?> {
+        return jpaEmployeRepositoryImpl.findInfoByEmail(email)
+    }
 }

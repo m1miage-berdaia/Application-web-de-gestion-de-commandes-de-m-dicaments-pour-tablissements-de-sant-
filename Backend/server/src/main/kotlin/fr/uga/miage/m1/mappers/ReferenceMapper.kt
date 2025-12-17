@@ -1,23 +1,18 @@
 package fr.uga.miage.m1.mappers
 
-import fr.uga.miage.m1.domain.models.Reference
-import fr.uga.miage.m1.domain.models.ReferenceDetail
-import fr.uga.miage.m1.domain.models.SpecialiteDetail
-import fr.uga.miage.m1.domain.models.SubstanceDetail
-import fr.uga.miage.m1.domain.models.TypeGeneriqueDetail
+import fr.uga.miage.m1.domain.models.*
 import fr.uga.miage.m1.models.ReferenceEntity
-import fr.uga.miage.m1.responses.PageResponse
-import fr.uga.miage.m1.responses.ReferenceDetailResponse
-import fr.uga.miage.m1.responses.ReferenceResponse
-import fr.uga.miage.m1.responses.SpecialiteResponse
-import fr.uga.miage.m1.responses.SubstanceResponse
-import fr.uga.miage.m1.responses.TypeGeneriqueResponse
+import fr.uga.miage.m1.models.SpecialiteEntity
+import fr.uga.miage.m1.models.SubstanceEntity
+import fr.uga.miage.m1.models.GroupeGeneriqueEntity
+import fr.uga.miage.m1.responses.*
 import org.springframework.data.domain.Page
 import org.springframework.stereotype.Component
 
 @Component
 class ReferenceMapper {
 
+    // Existing methods...
     fun toDomain(entity: ReferenceEntity): Reference = Reference(
         cip = entity.cip,
         libelleReference = entity.libelleReference,
@@ -26,6 +21,46 @@ class ReferenceMapper {
         stockLogique = entity.stockLogique,
         specialiteCis = entity.specialite.cis
     )
+
+    // NEW: Entity → Domain (for detail with nested objects)
+    fun toDetailDomain(entity: ReferenceEntity): ReferenceDetail = ReferenceDetail(
+        cip = entity.cip,
+        libelleReference = entity.libelleReference,
+        prix = entity.prix,
+        stockPhysique = entity.stockPhysique,
+        stockLogique = entity.stockLogique,
+        specialite = toSpecialiteDetailDomain(entity.specialite)
+    )
+
+    private fun toSpecialiteDetailDomain(entity: SpecialiteEntity): SpecialiteDetail {
+        return SpecialiteDetail(
+            cis = entity.cis,
+            denomination = entity.description,
+            formePharmaceutique = entity.formePharmaceutique,
+            voieAdministration = entity.voieAdministration,
+            titulaire = entity.titulaire,
+            substances = entity.substances.map { toSubstanceDetailDomain(it) },
+            groupeGenerique = entity.groupeGenerique?.let { toGroupeGeneriqueDetailDomain(it) }
+        )
+    }
+
+    private fun toSubstanceDetailDomain(entity: SubstanceEntity): SubstanceDetail {
+        return SubstanceDetail(
+            codeSubstance = entity.codeSubstance,
+            denominationSubstance = entity.nomSubstance,
+            dosageSubstance = entity.dosage,
+            referenceSubstance = entity.reference
+        )
+    }
+
+    private fun toGroupeGeneriqueDetailDomain(entity: GroupeGeneriqueEntity): GroupeGeneriqueDetail {
+        return GroupeGeneriqueDetail(
+            idGroupe = entity.idGroupe,
+            libelleGroupe = entity.libelleGroupe
+        )
+    }
+
+    // Existing methods...
     fun toResponse(domain: Reference): ReferenceResponse = ReferenceResponse(
         cip = domain.cip,
         libelleReference = domain.libelleReference,
@@ -60,8 +95,10 @@ class ReferenceMapper {
             cis = specialite.cis,
             denomination = specialite.denomination,
             formePharmaceutique = specialite.formePharmaceutique,
+            voieAdministration = specialite.voieAdministration,
+            titulaire = specialite.titulaire,
             substances = specialite.substances.map { toSubstanceResponse(it) },
-            typeGenerique = specialite.typeGenerique?.let { toTypeGeneriqueResponse(it) }
+            groupeGenerique = specialite.groupeGenerique?.let { toGroupeGeneriqueResponse(it) }
         )
     }
 
@@ -69,15 +106,15 @@ class ReferenceMapper {
         return SubstanceResponse(
             codeSubstance = substance.codeSubstance,
             denominationSubstance = substance.denominationSubstance,
-            dosageSubstance = substance.dosageSubstance
+            dosageSubstance = substance.dosageSubstance,
+            referenceSubstance = substance.referenceSubstance
         )
     }
 
-    private fun toTypeGeneriqueResponse(type: TypeGeneriqueDetail): TypeGeneriqueResponse {
-        return TypeGeneriqueResponse(
-            idTypeGenerique = type.idTypeGenerique,
-            libelleGroupe = type.libelleGroupe,
-            numeroGroupe = type.numeroGroupe
+    private fun toGroupeGeneriqueResponse(groupe: GroupeGeneriqueDetail): GroupeGeneriqueResponse {
+        return GroupeGeneriqueResponse(
+            idGroupe = groupe.idGroupe,
+            libelleGroupe = groupe.libelleGroupe
         )
     }
 }

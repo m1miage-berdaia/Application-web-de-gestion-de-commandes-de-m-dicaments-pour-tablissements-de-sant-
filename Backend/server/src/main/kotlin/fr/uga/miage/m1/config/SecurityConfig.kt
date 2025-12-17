@@ -24,7 +24,7 @@ class SecurityConfig {
     fun securityWebFilterChain(
         jwtAuthFilter: JwtAuthFilter
     ): SecurityWebFilterChain {
-        val http = ServerHttpSecurity.http()  // Create ServerHttpSecurity manually
+        val http = ServerHttpSecurity.http()
 
         return http
             .csrf { csrf -> csrf.disable() }

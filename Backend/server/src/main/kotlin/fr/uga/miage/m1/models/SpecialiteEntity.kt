@@ -1,4 +1,5 @@
 package fr.uga.miage.m1.models
+
 import fr.uga.miage.m1.models.enums.TypeGenerique
 import jakarta.persistence.*
 
@@ -19,19 +20,29 @@ data class SpecialiteEntity(
 
     @ManyToOne
     @JoinColumn(name = "ID_GROUPE")
-    val groupeGenerique: GroupeGeneriqueEntity,
+    val groupeGenerique: GroupeGeneriqueEntity?,
 
     @OneToMany(mappedBy = "specialite")
-    val references: Set<ReferenceEntity>,
+    val references: Set<ReferenceEntity> = emptySet(),
 
     @Enumerated(EnumType.ORDINAL)
     @Column(name = "TYPE_GENERIQUE", nullable = false)
-    val typegenerique:TypeGenerique,
+    val typegenerique: TypeGenerique,
 
     @ManyToMany(mappedBy = "specialites")
-     val substances:Set<SubstanceEntity>,
+    val substances: Set<SubstanceEntity> = emptySet(),
+
     @ManyToMany(mappedBy = "specialites")
-    val prescriptions:Set<PrescriptionEntity>,
+    val prescriptions: Set<PrescriptionEntity> = emptySet(),
+
     @OneToMany(mappedBy = "specialite")
-    val indisponibilites :Set<IndisponibiliteEntity>
-)
+    val indisponibilites: Set<IndisponibiliteEntity> = emptySet()
+) {
+    override fun hashCode(): Int = cis.hashCode()
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is SpecialiteEntity) return false
+        return cis == other.cis
+    }
+}

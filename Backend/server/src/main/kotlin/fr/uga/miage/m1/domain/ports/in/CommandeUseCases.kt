@@ -1,0 +1,12 @@
+package fr.uga.miage.m1.domain.ports.`in`
+
+import fr.uga.miage.m1.domain.models.Commande
+import fr.uga.miage.m1.domain.models.CommandeDetail
+import org.springframework.data.domain.Page
+import reactor.core.publisher.Mono
+
+interface CommandeUseCases {
+    fun getCommandesByEmployeEmail(email: String, page: Int, size: Int, typeOnly: Boolean): Mono<Page<Commande>>
+    fun getCommandeDetailById(id: Long, employeEmail: String): Mono<CommandeDetail>
+
+}

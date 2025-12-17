@@ -1,9 +1,12 @@
 package fr.uga.miage.m1.mappers
 
 import fr.uga.miage.m1.domain.models.Employe
+import fr.uga.miage.m1.domain.models.EmployeInfo
 import fr.uga.miage.m1.models.EmployeEntity
 import fr.uga.miage.m1.models.EtablissementEntity
 import fr.uga.miage.m1.request.RegisterRequest
+import fr.uga.miage.m1.responses.EmployeInfoResponse
+import fr.uga.miage.m1.responses.EtablissementInfoResponse
 import org.springframework.stereotype.Component
 
 @Component
@@ -42,5 +45,19 @@ class EmployeMapper {
             encryptedPassword = req.password
         )
     }
+    fun toInfoResponse(domain: EmployeInfo): EmployeInfoResponse = EmployeInfoResponse(
+        id = domain.id,
+        nom = domain.nom,
+        prenom = domain.prenom,
+        email = domain.email,
+        telephone = domain.telephone,
+        etablissement = EtablissementInfoResponse(
+            siret = domain.etablissementSiret,
+            nom = domain.etablissementNom,
+            adresse = domain.etablissementAdresse,
+            codePostal = domain.etablissementCodePostal,
+            type = domain.etablissementType
+        )
+    )
 
 }
