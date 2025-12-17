@@ -2,6 +2,7 @@ package fr.uga.miage.m1.mappers
 
 import fr.uga.miage.m1.domain.models.Commande
 import fr.uga.miage.m1.domain.models.CommandeDetail
+import fr.uga.miage.m1.domain.models.CommandeWithEmploye
 import fr.uga.miage.m1.domain.models.LigneCommandeDetail
 import fr.uga.miage.m1.responses.*
 import org.springframework.data.domain.Page
@@ -46,5 +47,26 @@ class CommandeMapper {
             libelleReference = domain.referenceLibelle,
             prix = domain.referencePrix
         )
+    )
+
+    fun toWithEmployeResponse(domain: CommandeWithEmploye): CommandeWithEmployeResponse = CommandeWithEmployeResponse(
+        nCommande = domain.nCommande,
+        description = domain.description,
+        nomType = domain.nomType,
+        dateCommande = domain.dateCommande,
+        etat = domain.etat,
+        employe = EmployeSimpleResponse(
+            nom = domain.employeNom,
+            prenom = domain.employePrenom
+        )
+    )
+
+    fun toPageWithEmployeResponse(page: Page<CommandeWithEmploye>): PageResponse<CommandeWithEmployeResponse> = PageResponse(
+        content = page.content.map { toWithEmployeResponse(it) },
+        pageNumber = page.number,
+        pageSize = page.size,
+        totalElements = page.totalElements,
+        totalPages = page.totalPages,
+        last = page.isLast
     )
 }

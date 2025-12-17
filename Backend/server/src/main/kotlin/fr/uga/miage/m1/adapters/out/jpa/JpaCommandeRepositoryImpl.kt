@@ -1,6 +1,7 @@
 package fr.uga.miage.m1.adapters.out.jpa
 
 import fr.uga.miage.m1.domain.models.CommandeDetail
+import fr.uga.miage.m1.domain.models.CommandeWithEmploye
 import fr.uga.miage.m1.domain.models.LigneCommandeDetail
 import fr.uga.miage.m1.models.enums.EtatCommande
 import jakarta.persistence.Tuple
@@ -130,4 +131,60 @@ class JpaCommandeRepositoryImpl(
             }
         )
     }
+    fun findByEtablissementSiret(siret: Long, pageable: Pageable): Mono<Page<CommandeWithEmploye>> {
+        // Count first
+        return Mono.fromCompletionStage(
+            sessionFactory.withSession { session ->
+                session.createQuery<Long>(
+                    """
+                    SELECT COUNT(c) FROM CommandeEntity c
+                    JOIN c.employe e
+                    JOIN e.etablissement et
+                    WHERE et.siret = :siret
+                    """.trimIndent(),
+                    Long::class.java
+                )
+                    .setParameter("siret", siret)
+                    .singleResult
+            }
+        )
+            .flatMap { totalCount ->
+                // Then get content
+                Mono.fromCompletionStage(
+                    sessionFactory.withSession { session ->
+                        session.createQuery(
+                            """
+                        SELECT c.nCommande, c.description, c.nomType, c.dateCommande, c.etat,
+                               e.nomEmploye, e.prenomEmploye
+                        FROM CommandeEntity c
+                        JOIN c.employe e
+                        JOIN e.etablissement et
+                        WHERE et.siret = :siret
+                        ORDER BY c.dateCommande DESC
+                        """.trimIndent(),
+                            Tuple::class.java
+                        )
+                            .setParameter("siret", siret)
+                            .setFirstResult(pageable.offset.toInt())
+                            .setMaxResults(pageable.pageSize)
+                            .resultList
+                            .thenApply { tuples ->
+                                tuples.map { tuple ->
+                                    CommandeWithEmploye(
+                                        nCommande = tuple.get(0, Long::class.java),
+                                        description = tuple.get(1, String::class.java),
+                                        nomType = tuple.get(2, String::class.java),
+                                        dateCommande = tuple.get(3, LocalDate::class.java),
+                                        etat = tuple.get(4, EtatCommande::class.java).name,
+                                        employeNom = tuple.get(5, String::class.java),
+                                        employePrenom = tuple.get(6, String::class.java)
+                                    )
+                                }
+                            }
+                    }
+                )
+                    .map { content ->
+                        PageImpl(content, pageable, totalCount) as Page<CommandeWithEmploye>
+                    }
+            }}
 }

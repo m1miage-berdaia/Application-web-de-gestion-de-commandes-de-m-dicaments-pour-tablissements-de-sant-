@@ -19,9 +19,9 @@ spring:
       jakarta:
         persistence:
           jdbc:
-            url: "jdbc:postgresql://localhost:5432/postgres"
-            user: postgres
-            password: aymane
+            url: ${SPRING_JPA_PROPERTIES_JAKARTA_PERSISTENCE_JDBC_URL:jdbc:postgresql://localhost:5432/postgres}
+            user: ${SPRING_JPA_PROPERTIES_JAKARTA_PERSISTENCE_JDBC_USER:postgres}
+            password: ${SPRING_JPA_PROPERTIES_JAKARTA_PERSISTENCE_JDBC_PASSWORD:aymane}
 
     defer-datasource-initialization: true
 

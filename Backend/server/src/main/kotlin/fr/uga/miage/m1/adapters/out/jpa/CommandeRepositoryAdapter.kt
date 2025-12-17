@@ -3,6 +3,7 @@ package fr.uga.miage.m1.adapters.out.jpa
 import fr.uga.miage.m1.domain.models.Commande
 import fr.uga.miage.m1.domain.models.CommandeDetail
 import fr.uga.miage.m1.domain.ports.out.CommandeRepositoryPort
+import fr.uga.miage.m1.domain.models.CommandeWithEmploye
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
@@ -32,5 +33,8 @@ class CommandeRepositoryAdapter(
 
     override fun findDetailByIdAndEmployeEmail(id: Long, email: String): Mono<CommandeDetail?> {
         return jpaCommandeRepositoryImpl.findDetailByIdAndEmployeEmail(id, email)
+    }
+    override fun findByEtablissementSiret(siret: Long, pageable: Pageable): Mono<Page<CommandeWithEmploye>> {
+        return jpaCommandeRepositoryImpl.findByEtablissementSiret(siret, pageable)
     }
 }

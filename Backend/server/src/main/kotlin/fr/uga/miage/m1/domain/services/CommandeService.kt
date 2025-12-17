@@ -2,6 +2,7 @@ package fr.uga.miage.m1.usecases
 
 import fr.uga.miage.m1.domain.models.Commande
 import fr.uga.miage.m1.domain.models.CommandeDetail
+import fr.uga.miage.m1.domain.models.CommandeWithEmploye
 import fr.uga.miage.m1.domain.ports.`in`.CommandeUseCases
 import fr.uga.miage.m1.domain.ports.out.CommandeRepositoryPort
 import org.springframework.data.domain.Page
@@ -28,5 +29,10 @@ class CommandeService(
                     Mono.just(detail)
                 }
             }
+    }
+
+    override fun getCommandesByEtablissementSiret(siret: Long, page: Int, size: Int): Mono<Page<CommandeWithEmploye>> {
+        val pageable = PageRequest.of(page, size)
+        return commandeRepository.findByEtablissementSiret(siret, pageable)
     }
 }
