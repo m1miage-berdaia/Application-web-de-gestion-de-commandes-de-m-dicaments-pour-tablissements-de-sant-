@@ -1,6 +1,5 @@
 package fr.uga.miage.m1.endpoints
 
-
 import fr.uga.miage.m1.request.LoginRequest
 import fr.uga.miage.m1.request.RegisterRequest
 import io.swagger.v3.oas.annotations.Operation
@@ -10,6 +9,7 @@ import jakarta.validation.Valid
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import reactor.core.publisher.Mono
 
 @Tag(
     name = "Authentification",
@@ -27,7 +27,7 @@ interface AuthEndpoints {
         ]
     )
     @PostMapping("/register")
-    fun register(@Valid @RequestBody req: RegisterRequest): ResponseEntity<Any>
+    fun register(@Valid @RequestBody req: RegisterRequest): Mono<ResponseEntity<Any>>
 
     @Operation(summary = "Connexion (login)", description = "Connexion d'un employé et récupération d'un token JWT.")
     @ApiResponses(
@@ -37,5 +37,5 @@ interface AuthEndpoints {
         ]
     )
     @PostMapping("/login")
-    fun login(@Valid @RequestBody req: LoginRequest): ResponseEntity<Any>
+    fun login(@Valid @RequestBody req: LoginRequest): Mono<ResponseEntity<Any>>
 }

@@ -2,6 +2,7 @@ package fr.uga.miage.m1.exeptions.handler
 
 import fr.uga.miage.m1.exeptions.rest.EmailAlreadyUsedException
 import fr.uga.miage.m1.exeptions.rest.InvalidCredentialsException
+import fr.uga.miage.m1.exeptions.rest.ReferenceNotFoundException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.MethodArgumentNotValidException
@@ -51,6 +52,19 @@ class GlobalExceptionHandler {
             .status(HttpStatus.BAD_REQUEST)
             .body(mapOf("errors" to errors))
     }
+    @ExceptionHandler(ReferenceNotFoundException::class)
+    fun handleReferenceNotFound(ex: ReferenceNotFoundException): ResponseEntity<ErrorResponse> {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+            ErrorResponse(
+                timestamp = LocalDateTime.now(),
+                status = 404,
+                error = "Reference Not Found",
+                message = ex.message ?: "Reference not found",
+                path = ""
+            )
+        )
+    }
+
 }
 data class ErrorResponse(
     val timestamp: LocalDateTime,

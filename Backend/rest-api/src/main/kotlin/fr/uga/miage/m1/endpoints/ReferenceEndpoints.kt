@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import reactor.core.publisher.Mono
 
 @Tag(
     name = "Références",
@@ -33,5 +34,5 @@ interface ReferenceEndpoints {
         @RequestParam(defaultValue = "0") page: Int,
         @Parameter(description = "Taille de la page")
         @RequestParam(defaultValue = "15") size: Int
-    ): ResponseEntity<PageResponse<ReferenceResponse>>
+    ): Mono<ResponseEntity<PageResponse<ReferenceResponse>>>
 }

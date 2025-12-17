@@ -8,3 +8,6 @@ class EmailAlreadyUsedException(message: String) : RuntimeException(message)
 
 @ResponseStatus(HttpStatus.UNAUTHORIZED)
 class InvalidCredentialsException(message: String) : RuntimeException(message)
+
+@ResponseStatus(HttpStatus.CONFLICT)
+class ReferenceNotFoundException(message: String) : RuntimeException(message)

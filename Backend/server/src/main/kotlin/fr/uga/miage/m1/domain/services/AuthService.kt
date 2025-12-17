@@ -8,6 +8,7 @@ import fr.uga.miage.m1.exeptions.rest.EmailAlreadyUsedException
 import fr.uga.miage.m1.exeptions.rest.InvalidCredentialsException
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
+import reactor.core.publisher.Mono
 
 @Service
 class AuthService(
@@ -16,23 +17,29 @@ class AuthService(
     private val jwtUtil: JwtUtil
 ) : AuthUseCases {
 
-    override fun register(employe: Employe): Employe {
-        if (employeRepository.existsByEmail(employe.email)) {
-            throw EmailAlreadyUsedException("Email déjà utilisé")
-        }
-
-        val encoded = employe.copy(encryptedPassword = passwordEncoder.encode(employe.encryptedPassword))
-        return employeRepository.save(encoded)
+    override fun register(employe: Employe): Mono<Employe> {
+        return employeRepository.existsByEmail(employe.email)
+            .flatMap { exists: Boolean ->
+                if (exists) {
+                    Mono.error(EmailAlreadyUsedException("Email déjà utilisé"))
+                } else {
+                    val encoded: Employe = employe.copy(
+                        encryptedPassword = passwordEncoder.encode(employe.encryptedPassword)
+                    )
+                    employeRepository.save(encoded)
+                }
+            }
     }
 
-    override fun login(email: String, password: String): String {
-        val employe = employeRepository.findByEmail(email)
-            ?: throw InvalidCredentialsException("Identifiants invalides")
-
-        if (!passwordEncoder.matches(password, employe.encryptedPassword)) {
-            throw InvalidCredentialsException("Identifiants invalides")
-        }
-
-        return jwtUtil.generateToken(email)
+    override fun login(email: String, password: String): Mono<String> {
+        return employeRepository.findByEmail(email)
+            .switchIfEmpty(Mono.error(InvalidCredentialsException("Identifiants invalides")))
+            .flatMap { employe: Employe ->
+                if (passwordEncoder.matches(password, employe.encryptedPassword)) {
+                    Mono.just(jwtUtil.generateToken(email))
+                } else {
+                    Mono.error(InvalidCredentialsException("Identifiants invalides"))
+                }
+            }
     }
 }

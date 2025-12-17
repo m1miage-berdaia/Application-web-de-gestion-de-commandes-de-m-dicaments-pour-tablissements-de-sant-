@@ -5,10 +5,7 @@ spring:
   sql:
     init:
       mode: always
-  datasource:
-    username: postgres
-    password: aymane
-    url: "jdbc:postgresql://localhost:5432/postgres"
+
   jpa:
     hibernate:
       ddl-auto: create-drop
@@ -19,7 +16,15 @@ spring:
         highlight_sql: true
         connection:
           pool_size: 10
+      jakarta:
+        persistence:
+          jdbc:
+            url: "jdbc:postgresql://localhost:5432/postgres"
+            user: postgres
+            password: aymane
+
     defer-datasource-initialization: true
+
 logging:
   level:
     root: info

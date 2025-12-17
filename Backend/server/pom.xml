@@ -18,11 +18,27 @@
     <properties>
         <sonar.coverage.jacoco.xmlReportPaths>${project.reporting.outputDirectory}/jacoco-it/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
         <sonar.jacoco.reportPaths>${project.build.directory}/jacoco-it.exec</sonar.jacoco.reportPaths>
+
+        <vertx-pg-client.version>4.5.7</vertx-pg-client.version>
+        <hibernate-reactive.version>2.2.2.Final</hibernate-reactive.version>
+        <hibernate.version>6.4.4.Final</hibernate.version>
     </properties>
 
 
 
     <dependencies>
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-lang-kotlin-coroutines</artifactId>
+            <version>4.5.7</version>
+        </dependency>
+
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
@@ -50,10 +66,12 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
         </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter</artifactId>
@@ -63,14 +81,32 @@
             <artifactId>rest-api</artifactId>
             <version>${project.version}</version>
         </dependency>
+
+
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-jpa</artifactId>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-pg-client</artifactId>
+            <version>${vertx-pg-client.version}</version>
         </dependency>
+
+        <dependency>
+            <groupId>io.github.anaconda875</groupId>
+            <artifactId>reactive-hibernate-spring-boot-starter</artifactId>
+            <version>1.1.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.ongres.scram</groupId>
+            <artifactId>client</artifactId>
+            <version>2.1</version>
+            <optional>true</optional>
+        </dependency>
+
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
         </dependency>
+
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
             <artifactId>kotlin-reflect</artifactId>
@@ -94,6 +130,12 @@
                     <artifactId>mockito-core</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>io.projectreactor</groupId>
+            <artifactId>reactor-test</artifactId>
+            <scope>test</scope>
         </dependency>
 
         <dependency>
@@ -162,9 +204,9 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.0.0-M8</version> <!-- or latest -->
+                <version>3.0.0-M8</version>
                 <configuration>
-                    <forkedProcessTimeoutInSeconds>120</forkedProcessTimeoutInSeconds> <!-- Increased timeout -->
+                    <forkedProcessTimeoutInSeconds>120</forkedProcessTimeoutInSeconds>
                     <reuseForks>true</reuseForks>
                     <forkCount>1</forkCount>
                 </configuration>
@@ -183,10 +225,10 @@
                     </execution>
                 </executions>
                 <configuration>
-                    <argLine>${jacoco.agent.it}</argLine> <!-- Pass Jacoco agent JVM arg here -->
+                    <argLine>${jacoco.agent.it}</argLine>
                     <forkCount>1</forkCount>
                     <reuseForks>true</reuseForks>
-                    <forkedProcessTimeoutInSeconds>120</forkedProcessTimeoutInSeconds> <!-- Increased timeout -->
+                    <forkedProcessTimeoutInSeconds>120</forkedProcessTimeoutInSeconds>
                 </configuration>
             </plugin>
             <plugin>
@@ -235,7 +277,7 @@
                         </goals>
                         <configuration>
                             <destFile>${project.build.directory}/jacoco-it.exec</destFile>
-                            <propertyName>jacoco.agent.it</propertyName> <!-- Defines the JVM arg property -->
+                            <propertyName>jacoco.agent.it</propertyName>
                         </configuration>
                     </execution>
 

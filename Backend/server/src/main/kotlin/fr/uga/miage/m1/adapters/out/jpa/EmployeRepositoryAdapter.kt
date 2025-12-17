@@ -3,7 +3,10 @@ package fr.uga.miage.m1.adapters.out.jpa
 import fr.uga.miage.m1.domain.models.Employe
 import fr.uga.miage.m1.domain.ports.out.EmployeRepositoryPort
 import fr.uga.miage.m1.mappers.EmployeMapper
+import fr.uga.miage.m1.models.EmployeEntity
+import fr.uga.miage.m1.models.EtablissementEntity
 import org.springframework.stereotype.Component
+import reactor.core.publisher.Mono
 
 @Component
 class EmployeRepositoryAdapter(
@@ -12,20 +15,22 @@ class EmployeRepositoryAdapter(
     private val mapper: EmployeMapper
 ) : EmployeRepositoryPort {
 
-    override fun save(employe: Employe): Employe {
-        val etab = etablissementRepo.findById(employe.etablissementSiret)
-            .orElseThrow {
-                IllegalArgumentException("Etablissement with SIRET ${employe.etablissementSiret} not found")
+    override fun save(employe: Employe): Mono<Employe> {
+        return etablissementRepo.findById<EtablissementEntity>(employe.etablissementSiret)
+            .switchIfEmpty(
+                Mono.error(IllegalArgumentException("Etablissement with SIRET ${employe.etablissementSiret} not found"))
+            )
+            .flatMap { etab: EtablissementEntity ->
+                val entityToSave: EmployeEntity = mapper.toEntity(employe, etab)
+                jpaEmployeRepository.save<EmployeEntity>(entityToSave)
             }
-        val entityToSave = mapper.toEntity(employe, etab)
-        val saved = jpaEmployeRepository.save(entityToSave)
-        return mapper.toDomain(saved)
+            .map { saved: EmployeEntity -> mapper.toDomain(saved) }
     }
 
+    override fun findByEmail(email: String): Mono<Employe> =
+        jpaEmployeRepository.findByEmail(email)
+            .map { entity: EmployeEntity -> mapper.toDomain(entity) }
 
-    override fun findByEmail(email: String): Employe? =
-        jpaEmployeRepository.findByEmail(email)?.let { mapper.toDomain(it) }
-
-    override fun existsByEmail(email: String): Boolean =
+    override fun existsByEmail(email: String): Mono<Boolean> =
         jpaEmployeRepository.existsByEmail(email)
 }

@@ -1,11 +1,9 @@
 package fr.uga.miage.m1.adapters.out.jpa
 
-
+import com.htech.data.jpa.reactive.repository.ReactiveJpaRepository
 import fr.uga.miage.m1.models.EtablissementEntity
-import org.springframework.data.jpa.repository.JpaRepository
-import org.springframework.stereotype.Repository
+import reactor.core.publisher.Mono
 
-@Repository
-interface JpaEtablissementRepository : JpaRepository<EtablissementEntity, Long>{
-    fun findBySiret(siret: Long): EtablissementEntity?
+interface JpaEtablissementRepository : ReactiveJpaRepository<EtablissementEntity, Long> {
+    fun findBySiret(siret: Long): Mono<EtablissementEntity>
 }

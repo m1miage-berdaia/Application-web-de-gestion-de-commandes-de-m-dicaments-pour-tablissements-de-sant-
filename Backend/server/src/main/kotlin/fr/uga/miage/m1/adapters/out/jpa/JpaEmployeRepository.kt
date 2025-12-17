@@ -1,11 +1,10 @@
 package fr.uga.miage.m1.adapters.out.jpa
 
+import com.htech.data.jpa.reactive.repository.ReactiveJpaRepository
 import fr.uga.miage.m1.models.EmployeEntity
-import org.springframework.data.jpa.repository.JpaRepository
-import org.springframework.stereotype.Repository
+import reactor.core.publisher.Mono
 
-@Repository
-interface JpaEmployeRepository : JpaRepository<EmployeEntity, Long> {
-    fun findByEmail(email: String): EmployeEntity?
-    fun existsByEmail(email: String): Boolean
+interface JpaEmployeRepository : ReactiveJpaRepository<EmployeEntity, Long> {
+    fun findByEmail(email: String): Mono<EmployeEntity>
+    fun existsByEmail(email: String): Mono<Boolean>
 }
