@@ -3,7 +3,7 @@ import * as images from "../assets";
 import { useState } from "react";
 
 export const Navbar = () => {
-  const user = false;
+  const user = true;
   const [showMenu, setShowMenu] = useState(false);
   return (
     <nav
