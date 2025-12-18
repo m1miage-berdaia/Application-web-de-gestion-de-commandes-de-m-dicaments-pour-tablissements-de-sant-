@@ -82,6 +82,12 @@ export const Navbar = () => {
                 Mon Profil
               </a>
               <a
+                href="/commandes"
+                className="w-full px-4 py-2 hover:bg-black/10 transition-all font-medium "
+              >
+                Mes Commandes
+              </a>
+              <a
                 href="/etablissement"
                 className="w-full px-4 py-2 hover:bg-black/10 transition-all font-medium"
               >
