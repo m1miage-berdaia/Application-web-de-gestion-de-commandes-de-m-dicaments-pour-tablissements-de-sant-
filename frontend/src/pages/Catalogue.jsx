@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { references } from "../constants/references";
 import { Reference } from "../components/Reference";
 import { SearchBar } from "../components/SearchBar";
@@ -63,13 +64,19 @@ export default function Catalogue() {
       <SearchBar onSearch={handleFilter} />
       <div className="w-full grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 px-4">
         {currentReferences.map((ref, i) => (
-          <Reference
-            key={i}
-            nom={ref.nom}
-            forme={ref.forme}
-            prix={ref.prix}
-            image={ref.image}
-          />
+            <Link
+                key={ref.id}
+                to={`/reference/${ref.id}`}
+                className="block h-full"
+            >
+                  <Reference
+                    key={i}
+                    nom={ref.nom}
+                    forme={ref.forme}
+                    prix={ref.prix}
+                    image={ref.image}
+                  />
+            </Link>
         ))}
       </div>
       {renderPagination()}
