@@ -7,7 +7,7 @@ const CommandeTypeDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  // Trouver la commande correspondante par nom (case insensitive)
+  // Trouver la commande correspondante par nom
  const commande = commandesType.find((c) => c.id === Number(id));
 
   // Gestion de l'absence de commande
