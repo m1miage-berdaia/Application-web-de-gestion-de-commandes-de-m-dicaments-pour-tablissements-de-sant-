@@ -94,7 +94,6 @@ const Panier = () => {
                   <input
                     type="number"
                     min="1"
-                    disabled={item.stock === "RUPTURE"}
                     value={item.quantite}
                     onChange={(e) =>
                       updateQuantite(item.id, Number(e.target.value))
