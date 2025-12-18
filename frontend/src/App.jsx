@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Navbar } from "./components/Navbar";
 import CommandeType from "./pages/CommandeType";
 import CommandeTypeDetails from "./pages/CommandeTypeDetails";
+import ReferenceDetails from "./pages/ReferenceDetails.jsx";
 
 const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
@@ -26,9 +27,9 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/catalogue" element={<Catalogue />} />
+          <Route path="/reference/:id" element={<ReferenceDetails />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/catalogue" element={<Catalogue />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/etablissement" element={<Etablissement />} />
           <Route path="/panier" element={<Panier />} />

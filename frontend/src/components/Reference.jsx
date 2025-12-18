@@ -4,7 +4,7 @@ export const Reference = ({ nom, forme, prix, image }) => {
 
 
     return (
-        <div className="max-w-xl w-full h-auto min-h-[20vw] flex flex-col bg-white rounded-lg shadow p-4 items-center justify-between">
+        <div className="max-w-xl w-full h-full min-h-[20vw] flex flex-col bg-white rounded-lg shadow p-4 items-center justify-between">
             <img
                 src={image}
                 alt={nom}
