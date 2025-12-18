@@ -3,7 +3,7 @@ import * as images from "../assets";
 import { useState } from "react";
 
 export const Navbar = () => {
-  const user = true;
+  const user = false;
   const [showMenu, setShowMenu] = useState(false);
   return (
     <nav
@@ -19,29 +19,44 @@ export const Navbar = () => {
         <>
           <div>
             <ul className="list-none flex flex-row items-center justify-end flex-1 gap-12 font-normal text-[15px]">
-              <li className="font-medium flex fex-row gap-2 items-end justify-center py-2 px-6 hover:cursor-pointer hover:bg-black/10 rounded-md transition-all">
-                <img
-                  src={images.bag_icon}
-                  alt="home_icon"
-                  className="w-[25px]"
-                />
-                <a href="/catalogue">Catalogue</a>
+              <li>
+                <a
+                  className="font-medium flex fex-row gap-2 items-end justify-center py-2 px-6 hover:cursor-pointer hover:bg-black/10 rounded-md transition-all"
+                  href="/catalogue"
+                >
+                  <img
+                    src={images.bag_icon}
+                    alt="home_icon"
+                    className="w-[25px]"
+                  />
+                  <p>Catalogue</p>
+                </a>
               </li>
-              <li className="font-medium flex fex-row gap-2 items-end justify-center py-2 px-6 hover:cursor-pointer hover:bg-black/10 rounded-md transition-all">
-                <img
-                  src={images.cart_icon}
-                  alt="home_icon"
-                  className="w-[25px]"
-                />
-                <a href="/panier">Panier</a>
+              <li>
+                <a
+                  className="font-medium flex fex-row gap-2 items-end justify-center py-2 px-6 hover:cursor-pointer hover:bg-black/10 rounded-md transition-all"
+                  href="/panier"
+                >
+                  <img
+                    src={images.cart_icon}
+                    alt="home_icon"
+                    className="w-[25px]"
+                  />
+                  <p>Panier</p>
+                </a>
               </li>
-              <li className="font-medium flex fex-row gap-2 items-end justify-center py-2 px-6 hover:cursor-pointer hover:bg-black/10 rounded-md transition-all">
-                <img
-                  src={images.contact_icon}
-                  alt="home_icon"
-                  className="w-[25px]"
-                />
-                <a href="/contact">Contact</a>
+              <li>
+                <a
+                  className="font-medium flex fex-row gap-2 items-end justify-center py-2 px-6 hover:cursor-pointer hover:bg-black/10 rounded-md transition-all"
+                  href="/contact"
+                >
+                  <img
+                    src={images.contact_icon}
+                    alt="home_icon"
+                    className="w-[25px]"
+                  />
+                  <p>Contact</p>
+                </a>
               </li>
             </ul>
           </div>
@@ -59,7 +74,7 @@ export const Navbar = () => {
             </div>
           </div>
           {showMenu ? (
-            <div className="text-[15px] rounded-md absolute top-16 w-[200px] right-4 border-2 border-black/10 shadow-lg flex flex-col items-start justify-center">
+            <div className="text-[15px] rounded-md absolute top-16 w-[200px] right-4 border-2 border-black/10 bg-white flex flex-col items-start justify-center">
               <a
                 href="/profile"
                 className="w-full px-4 py-2 hover:bg-black/10 transition-all font-medium "
