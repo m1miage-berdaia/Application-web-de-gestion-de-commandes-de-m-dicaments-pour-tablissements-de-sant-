@@ -5,14 +5,22 @@
   scroll-behavior: smooth;
 }
 
+.bg {
+  background-color: hsla(0, 0%, 100%, 1);
+  background-image: radial-gradient(
+    at 200% 50%,
+    #38b6ffff 0px,
+    transparent 60%
+  );
+}
+
 @import "tailwindcss";
 
 @theme {
---color-sheen-green: #6ce200ff;
---color-dark-pastel-green: #38bd4fff;
---color-green-pigment: #2daa55ff;
---color-shamrock-green: #21975aff;
---color-cerulean-crayola: #1ea7cfff;
---color-blue-jeans: #38b6ffff;
-
+  --color-sheen-green: #6ce200ff;
+  --color-dark-pastel-green: #38bd4fff;
+  --color-green-pigment: #2daa55ff;
+  --color-shamrock-green: #21975aff;
+  --color-cerulean-crayola: #1ea7cfff;
+  --color-blue-jeans: #38b6ffff;
 }
