@@ -8,7 +8,6 @@ import java.time.LocalDate
 @Table(name = "commande_entity")
 data class CommandeEntity(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     val nCommande: Long = 0,
 
     val description: String,

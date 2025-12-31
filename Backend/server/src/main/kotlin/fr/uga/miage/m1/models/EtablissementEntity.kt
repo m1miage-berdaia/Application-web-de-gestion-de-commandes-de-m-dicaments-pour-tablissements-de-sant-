@@ -9,7 +9,7 @@ data class EtablissementEntity(
     val siret: Long,
     @Column( length = 50, nullable = false)
     val nomEtablissement: String,
-    @Enumerated(EnumType.ORDINAL)
+    @Enumerated(EnumType.STRING)
     @Column(name = "TYPE_ETABLISSEMENT", nullable = false)
     val type: TypeEtablissement,
     @Column(length = 1000)

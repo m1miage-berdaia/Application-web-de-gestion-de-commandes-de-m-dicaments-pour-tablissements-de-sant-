@@ -14,7 +14,7 @@ data class SubstanceEntity(
     @Column(nullable = true, length = 1000)
     val reference: String?,
 
-    @Enumerated(EnumType.ORDINAL)
+    @Enumerated(EnumType.STRING)
     @Column(name = "NATURE")
     val nature: NatureSubstance,
 

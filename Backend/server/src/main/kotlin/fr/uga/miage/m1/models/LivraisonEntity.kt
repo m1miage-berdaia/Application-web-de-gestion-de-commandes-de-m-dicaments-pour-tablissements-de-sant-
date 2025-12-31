@@ -6,7 +6,6 @@ import java.time.LocalDate
 @Entity
 data class LivraisonEntity(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     val idLivraison: Long,
     val dateLivraison: LocalDate,
 

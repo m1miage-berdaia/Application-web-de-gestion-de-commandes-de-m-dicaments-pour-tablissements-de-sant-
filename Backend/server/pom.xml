@@ -19,7 +19,7 @@
         <sonar.coverage.jacoco.xmlReportPaths>${project.reporting.outputDirectory}/jacoco-it/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
         <sonar.jacoco.reportPaths>${project.build.directory}/jacoco-it.exec</sonar.jacoco.reportPaths>
 
-        <vertx-pg-client.version>4.5.7</vertx-pg-client.version>
+        <vertx-oracle-client.version>4.5.7</vertx-oracle-client.version>
         <hibernate-reactive.version>2.2.2.Final</hibernate-reactive.version>
         <hibernate.version>6.4.4.Final</hibernate.version>
     </properties>
@@ -83,11 +83,14 @@
         </dependency>
 
 
+        <!-- Vert.x Oracle Reactive Client -->
         <dependency>
             <groupId>io.vertx</groupId>
-            <artifactId>vertx-pg-client</artifactId>
-            <version>${vertx-pg-client.version}</version>
+            <artifactId>vertx-oracle-client</artifactId>
+            <version>4.5.7</version>
         </dependency>
+
+
 
         <dependency>
             <groupId>io.github.anaconda875</groupId>
@@ -101,11 +104,14 @@
             <version>2.1</version>
             <optional>true</optional>
         </dependency>
-
+        <!-- Oracle JDBC Driver -->
         <dependency>
-            <groupId>org.postgresql</groupId>
-            <artifactId>postgresql</artifactId>
+            <groupId>com.oracle.database.jdbc</groupId>
+            <artifactId>ojdbc11</artifactId>
+            <version>23.4.0.24.05</version>
         </dependency>
+
+
 
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
@@ -187,11 +193,10 @@
 
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>postgresql</artifactId>
+            <artifactId>oracle-free</artifactId>
             <version>1.20.3</version>
             <scope>test</scope>
         </dependency>
-
 
 
     </dependencies>
@@ -225,6 +230,7 @@
                     </execution>
                 </executions>
                 <configuration>
+                    <!--suppress UnresolvedMavenProperty -->
                     <argLine>${jacoco.agent.it}</argLine>
                     <forkCount>1</forkCount>
                     <reuseForks>true</reuseForks>

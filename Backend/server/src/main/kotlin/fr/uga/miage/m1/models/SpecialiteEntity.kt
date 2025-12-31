@@ -6,16 +6,18 @@ import jakarta.persistence.*
 @Entity
 data class SpecialiteEntity(
     @Id
-    @Column(name = "CIS")
+    @Column(name = "CIS",length = 500)
     val cis: Long,
+    @Column( length = 1000)
     val description: String? = null,
 
-    @Column(name = "FORME_PHARMACEUTIQUE", nullable = false)
+    @Column(name = "FORME_PHARMACEUTIQUE", nullable = false , length = 1000)
     val formePharmaceutique: String,
 
-    @Column(name = "VOIE_D_ADMINISTRATION", nullable = false)
+    @Column(name = "VOIE_D_ADMINISTRATION", nullable = false ,length = 1000)
     val voieAdministration: String,
 
+    @Column( length = 1000)
     val titulaire: String,
 
     @ManyToOne
@@ -26,7 +28,7 @@ data class SpecialiteEntity(
     val references: Set<ReferenceEntity> = emptySet(),
 
     @Enumerated(EnumType.ORDINAL)
-    @Column(name = "TYPE_GENERIQUE", nullable = false)
+    @Column(name = "TYPE_GENERIQUE", nullable = true)
     val typegenerique: TypeGenerique,
 
     @ManyToMany(mappedBy = "specialites")

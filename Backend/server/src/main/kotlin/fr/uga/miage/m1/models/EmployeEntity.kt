@@ -6,7 +6,6 @@ import jakarta.persistence.*
 @Table(name = "employe_entity")
 data class EmployeEntity(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     val idEmploye: Long? = null,
 
     val nomEmploye: String,

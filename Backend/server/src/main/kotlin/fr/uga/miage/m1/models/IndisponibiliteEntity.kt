@@ -6,7 +6,6 @@ import java.time.LocalDate
 @Entity
 data class IndisponibiliteEntity(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     val idIndisponibilite: Long ,
     val dateDebut: LocalDate,
     val dateFin: LocalDate,

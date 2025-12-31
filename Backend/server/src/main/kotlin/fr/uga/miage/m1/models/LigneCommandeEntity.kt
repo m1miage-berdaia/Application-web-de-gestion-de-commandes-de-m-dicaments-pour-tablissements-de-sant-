@@ -6,7 +6,6 @@ import jakarta.persistence.*
 
 data class LigneCommandeEntity(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     val idLigneCommande: Long ,
     val prixDAchat: Double,
     var livrable: Int,
