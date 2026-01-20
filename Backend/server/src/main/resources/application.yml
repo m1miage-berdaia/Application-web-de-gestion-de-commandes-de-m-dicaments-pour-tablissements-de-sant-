@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: PI-GROMED
+
+  jpa:
+    database-platform: org.hibernate.dialect.OracleDialect
+    hibernate:
+      ddl-auto: validate
+
+    properties:
+      jakarta:
+        persistence:
+          jdbc:
+            url: jdbc:oracle:thin:@im2ag-oracle.univ-grenoble-alpes.fr:1521/m1miage
+            user: ${DATABASE_USERNAME:berdaia}
+            password: ${DATABASE_PASSWORD:578e397775}
+
+      hibernate:
+        dialect: org.hibernate.dialect.OracleDialect
+        show_sql: true
+        format_sql: true
+        highlight_sql: true
+        default_schema: BERDAIA
+        connection:
+          pool_size: 20
+          timeout: 60000
+
+    show-sql: true
+
+  webflux:
+    timeout: 120s
+
+server:
+  port: ${API_PORT:8080}
+
+logging:
+  level:
+    org.hibernate.reactive.common.InternalStateAssertions: ERROR
+    reactor.core.publisher.FluxUsingWhen: ERROR
+    org.hibernate.reactive.session.impl.ReactiveSessionImpl: ERROR
