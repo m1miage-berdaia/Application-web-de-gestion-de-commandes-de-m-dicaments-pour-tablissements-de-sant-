@@ -1,6 +1,7 @@
 package fr.uga.miage.m1.config
 
 import org.slf4j.LoggerFactory
+import org.springframework.http.HttpStatus
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.context.ReactiveSecurityContextHolder
 import org.springframework.security.core.userdetails.ReactiveUserDetailsService
@@ -21,44 +22,47 @@ class JwtAuthFilter(
     override fun filter(exchange: ServerWebExchange, chain: WebFilterChain): Mono<Void> {
         val path = exchange.request.path.value()
 
+        // Autoriser les endpoints publics
         if (path.startsWith("/api/auth/register") || path.startsWith("/api/auth/login")) {
             return chain.filter(exchange)
         }
 
         val authHeader = exchange.request.headers.getFirst("Authorization")
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            exchange.response.statusCode = HttpStatus.UNAUTHORIZED
+            return exchange.response.setComplete()
+        }
 
-        return when {
-            authHeader == null || !authHeader.startsWith("Bearer ") -> {
-                logger.debug("No Authorization header or not Bearer token")
-                chain.filter(exchange)
-            }
-            else -> {
-                val token = authHeader.substring(7)
+        val token = authHeader.substring(7)
 
+        return Mono.just(token)
+            .flatMap {
                 try {
-                    if (jwtUtil.validateToken(token)) {
-                        val username = jwtUtil.extractUsername(token)
-
-                        userDetailsService.findByUsername(username)
-                            .flatMap { userDetails ->
-                                val auth = UsernamePasswordAuthenticationToken(
-                                    userDetails, null, userDetails.authorities
-                                )
-                                logger.debug("Authenticated user '$username' from JWT")
-
-                                chain.filter(exchange)
-                                    .contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth))
+                    val username = jwtUtil.extractUsername(token)
+                    userDetailsService.findByUsername(username)
+                        .flatMap { userDetails ->
+                            val auth = UsernamePasswordAuthenticationToken(
+                                userDetails, null, userDetails.authorities
+                            )
+                            chain.filter(exchange)
+                                .contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth))
+                        }
+                        .switchIfEmpty(
+                            Mono.defer {
+                                exchange.response.statusCode = HttpStatus.UNAUTHORIZED
+                                exchange.response.setComplete()
                             }
-                            .switchIfEmpty(chain.filter(exchange))
-                    } else {
-                        logger.debug("JWT token invalid or expired")
-                        chain.filter(exchange)
-                    }
+                        )
                 } catch (ex: Exception) {
-                    logger.error("Error processing JWT token: ${ex.message}", ex)
-                    chain.filter(exchange)
+                    logger.error("JWT invalid or expired", ex)
+                    exchange.response.statusCode = HttpStatus.UNAUTHORIZED
+                    exchange.response.setComplete()
                 }
             }
-        }
+            .onErrorResume { ex ->
+                logger.error("Error in JWT filter", ex)
+                exchange.response.statusCode = HttpStatus.UNAUTHORIZED
+                exchange.response.setComplete()
+            }
     }
 }
