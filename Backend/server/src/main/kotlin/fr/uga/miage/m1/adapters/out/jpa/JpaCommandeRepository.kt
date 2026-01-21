@@ -2,6 +2,7 @@ package fr.uga.miage.m1.adapters.out.jpa
 
 import com.htech.data.jpa.reactive.repository.ReactiveJpaRepository
 import fr.uga.miage.m1.models.CommandeEntity
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 import reactor.core.publisher.Flux
@@ -63,4 +64,50 @@ interface JpaCommandeRepository : ReactiveJpaRepository<CommandeEntity, Long> {
         WHERE et.siret = :siret
     """)
     fun countByEtablissementSiret(@Param("siret") siret: Long): Mono<Long>
+
+    @Query("""
+        SELECT c FROM CommandeEntity c
+        JOIN FETCH c.employe e
+        WHERE e.email = :email 
+        AND c.etat = fr.uga.miage.m1.models.enums.EtatCommande.PANIER
+    """)
+    fun findPanierByEmployeEmail(@Param("email") email: String): Mono<CommandeEntity>
+
+    @Query("""
+        SELECT COALESCE(MAX(c.nCommande), 0) FROM CommandeEntity c
+    """)
+    fun findMaxId(): Mono<Long>
+
+    @Query("""
+        SELECT c FROM CommandeEntity c
+        JOIN FETCH c.employe e
+        WHERE c.nCommande = :id 
+        AND e.email = :email
+    """)
+    fun findByIdAndEmployeEmail(
+        @Param("id") id: Long,
+        @Param("email") email: String
+    ): Mono<CommandeEntity>
+    @Modifying
+    @Query("""
+        UPDATE CommandeEntity c 
+        SET c.nomType = :nomType 
+        WHERE c.nCommande = :commandeId 
+        AND c.employe.email = :email
+    """)
+    fun updateNomType(
+        @Param("commandeId") commandeId: Long,
+        @Param("email") email: String,
+        @Param("nomType") nomType: String
+    ): Mono<Int>
+    @Query("""
+    SELECT DISTINCT c FROM CommandeEntity c
+    LEFT JOIN FETCH c.lignes l
+    LEFT JOIN FETCH l.reference r
+    JOIN c.employe e
+    WHERE e.email = :email 
+    AND c.etat = fr.uga.miage.m1.models.enums.EtatCommande.PANIER
+""")
+    fun findPanierDetailByEmployeEmail(@Param("email") email: String): Mono<CommandeEntity>
+
 }

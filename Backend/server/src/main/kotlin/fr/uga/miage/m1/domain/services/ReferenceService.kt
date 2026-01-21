@@ -1,5 +1,6 @@
-package fr.uga.miage.m1.usecases
+package fr.uga.miage.m1.domain.services
 
+import fr.uga.miage.m1.domain.models.Prescription
 import fr.uga.miage.m1.domain.models.Reference
 import fr.uga.miage.m1.domain.models.ReferenceDetail
 import fr.uga.miage.m1.domain.ports.`in`.ReferenceUseCases
@@ -22,5 +23,9 @@ class ReferenceService(
 
     override fun getReferenceDetail(cip: Long): Mono<ReferenceDetail> =
         referenceRepository.findById(cip)
+            .switchIfEmpty(Mono.error(ReferenceNotFoundException(cip)))
+
+    override fun getPrescriptionsByCip(cip: Long): Mono<List<Prescription>> =
+        referenceRepository.findPrescriptionsByCip(cip)
             .switchIfEmpty(Mono.error(ReferenceNotFoundException(cip)))
 }

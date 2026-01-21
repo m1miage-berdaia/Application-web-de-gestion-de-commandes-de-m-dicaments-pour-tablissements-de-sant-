@@ -1,6 +1,7 @@
 package fr.uga.miage.m1.adapters.out.jpa
 
 import com.htech.data.jpa.reactive.repository.ReactiveJpaRepository
+import fr.uga.miage.m1.models.PrescriptionEntity
 import fr.uga.miage.m1.models.ReferenceEntity
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
@@ -33,4 +34,12 @@ interface JpaReferenceRepository : ReactiveJpaRepository<ReferenceEntity, Long> 
         WHERE r.cip = :cip
     """)
     fun findByIdWithDetails(@Param("cip") cip: Long): Mono<ReferenceEntity>
+
+    @Query("""
+        SELECT p FROM ReferenceEntity r
+        JOIN r.specialite s
+        JOIN s.prescriptions p
+        WHERE r.cip = :cip
+    """)
+    fun findPrescriptionsByCip(@Param("cip") cip: Long): Flux<PrescriptionEntity>
 }

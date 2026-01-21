@@ -1,6 +1,7 @@
 package fr.uga.miage.m1.endpoints
 
 import fr.uga.miage.m1.responses.PageResponse
+import fr.uga.miage.m1.responses.PrescriptionResponse
 import fr.uga.miage.m1.responses.ReferenceDetailResponse
 import fr.uga.miage.m1.responses.ReferenceResponse
 import io.swagger.v3.oas.annotations.Operation
@@ -52,4 +53,20 @@ interface ReferenceEndpoints {
         @Parameter(description = "Code CIP de la référence")
         @PathVariable cip: Long
     ): Mono<ResponseEntity<ReferenceDetailResponse>>
+
+    @Operation(
+        summary = "Récupérer les prescriptions d'une référence",
+        description = "Récupère toutes les conditions de prescription associées à une référence via sa spécialité."
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Prescriptions récupérées avec succès."),
+            ApiResponse(responseCode = "404", description = "Référence introuvable.")
+        ]
+    )
+    @GetMapping("/{cip}/prescriptions")
+    fun getPrescriptionsByCip(
+        @Parameter(description = "Code CIP de la référence")
+        @PathVariable cip: Long
+    ): Mono<ResponseEntity<List<PrescriptionResponse>>>
 }
