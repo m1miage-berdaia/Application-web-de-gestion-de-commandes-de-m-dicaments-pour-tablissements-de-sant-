@@ -10,5 +10,6 @@ interface CommandeUseCases {
     fun getCommandesByEmployeEmail(email: String, page: Int, size: Int, typeOnly: Boolean): Mono<Page<Commande>>
     fun getCommandeDetailById(id: Long, employeEmail: String): Mono<CommandeDetail>
     fun getCommandesByEtablissementSiret(siret: Long, page: Int, size: Int): Mono<Page<CommandeWithEmploye>>
-
+    fun addToCart(employeEmail: String, cip: Long, quantite: Int): Mono<Pair<Long, Long>>
+    fun setCommandeType(commandeId: Long, employeEmail: String, nomType: String): Mono<Unit>
 }

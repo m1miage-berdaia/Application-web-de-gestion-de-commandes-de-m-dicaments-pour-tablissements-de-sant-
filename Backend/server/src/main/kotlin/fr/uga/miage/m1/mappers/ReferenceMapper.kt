@@ -8,7 +8,8 @@ import fr.uga.miage.m1.models.GroupeGeneriqueEntity
 import fr.uga.miage.m1.responses.*
 import org.springframework.data.domain.Page
 import org.springframework.stereotype.Component
-
+import fr.uga.miage.m1.domain.models.Prescription
+import fr.uga.miage.m1.models.PrescriptionEntity
 @Component
 class ReferenceMapper {
 
@@ -99,5 +100,12 @@ class ReferenceMapper {
     private fun GroupeGeneriqueDetail.toResponse(): GroupeGeneriqueResponse = GroupeGeneriqueResponse(
         idGroupe = idGroupe,
         libelleGroupe = libelleGroupe
+    )
+    fun PrescriptionEntity.toDomain(): Prescription = Prescription(
+        condition = condition
+    )
+
+    fun Prescription.toResponse(): PrescriptionResponse = PrescriptionResponse(
+        condition = condition
     )
 }

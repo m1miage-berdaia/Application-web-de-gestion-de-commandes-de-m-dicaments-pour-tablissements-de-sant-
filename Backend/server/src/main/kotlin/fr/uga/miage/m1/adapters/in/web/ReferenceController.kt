@@ -4,6 +4,7 @@ import fr.uga.miage.m1.domain.ports.`in`.ReferenceUseCases
 import fr.uga.miage.m1.endpoints.ReferenceEndpoints
 import fr.uga.miage.m1.mappers.ReferenceMapper
 import fr.uga.miage.m1.responses.PageResponse
+import fr.uga.miage.m1.responses.PrescriptionResponse
 import fr.uga.miage.m1.responses.ReferenceDetailResponse
 import fr.uga.miage.m1.responses.ReferenceResponse
 import org.springframework.http.ResponseEntity
@@ -26,5 +27,11 @@ class ReferenceController(
         return referenceUseCases.getReferenceDetail(cip)
             .map { detail -> with(referenceMapper) { detail.toDetailResponse() } }
             .map { response -> ResponseEntity.ok(response) }
+    }
+
+    override fun getPrescriptionsByCip(cip: Long): Mono<ResponseEntity<List<PrescriptionResponse>>> {
+        return referenceUseCases.getPrescriptionsByCip(cip)
+            .map { prescriptions -> prescriptions.map { with(referenceMapper) { it.toResponse() } } }
+            .map { responses -> ResponseEntity.ok(responses) }
     }
 }

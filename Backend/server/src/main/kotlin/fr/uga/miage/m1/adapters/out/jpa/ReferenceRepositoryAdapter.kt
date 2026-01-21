@@ -1,9 +1,12 @@
 package fr.uga.miage.m1.adapters.out.jpa
 
+import fr.uga.miage.m1.domain.models.Prescription
 import fr.uga.miage.m1.domain.models.Reference
 import fr.uga.miage.m1.domain.models.ReferenceDetail
+import fr.uga.miage.m1.domain.models.ReferenceSimple
 import fr.uga.miage.m1.domain.ports.out.ReferenceRepositoryPort
 import fr.uga.miage.m1.mappers.ReferenceMapper
+import fr.uga.miage.m1.models.ReferenceEntity
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
@@ -36,5 +39,16 @@ class ReferenceRepositoryAdapter(
     override fun findById(cip: Long): Mono<ReferenceDetail> {
         return jpaReferenceRepository.findByIdWithDetails(cip)
             .map { entity -> with(mapper) { entity.toDetailDomain() } }
+    }
+
+    override fun findPrescriptionsByCip(cip: Long): Mono<List<Prescription>> {
+        return jpaReferenceRepository.findPrescriptionsByCip(cip)
+            .map { entity -> with(mapper) { entity.toDomain() } }
+            .collectList()
+    }
+
+    override fun findReferenceByCip(cip: Long): Mono<ReferenceSimple> {
+        return jpaReferenceRepository.findById<ReferenceEntity>(cip)
+            .map { entity -> ReferenceSimple(cip = entity.cip, prix = entity.prix) }
     }
 }
