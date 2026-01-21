@@ -116,7 +116,7 @@ export default function CommandeDetails() {
                 </svg>
                 Retour commandes
               </Link>
-              <h1 className="text-3xl font-bold text-gray-900">
+              <h1 className="text-2xl font-bold text-gray-900">
                 Commande #{commande.ncommande}
               </h1>
               <p className="text-gray-600">{commande.description}</p>

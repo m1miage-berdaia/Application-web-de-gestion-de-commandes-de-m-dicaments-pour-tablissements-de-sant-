@@ -1,10 +1,9 @@
 import { styles } from "../styles";
 import * as images from "../assets";
-import { useState, useContext } from "react";
+import { useState} from "react";
 import { Link } from "react-router-dom";
-import { AuthContext } from "../context/AuthContext";
 
-export const Navbar = ({ user, logout }) => {
+export const Navbar = ({ user, logout, loading }) => {
   const [showMenu, setShowMenu] = useState(false);
 
   return (

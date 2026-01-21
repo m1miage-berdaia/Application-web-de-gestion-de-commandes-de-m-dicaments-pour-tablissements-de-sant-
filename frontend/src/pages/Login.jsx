@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
-export default function Login() {
+export default function Login({ checkAuth }) {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,7 +19,7 @@ export default function Login() {
         headers: {
           "Content-Type": "application/json",
         },
-        credentials: "include", // Cookies automatiques
+        credentials: "include",
         body: JSON.stringify({ email, password }),
       });
 
@@ -27,9 +27,9 @@ export default function Login() {
         const errorData = await response.json();
         throw new Error(errorData.message || "Erreur de connexion");
       }
-      console.log("✅ Connexion réussie ! Token dans cookies");
+      console.log("Connexion réussie ! Token dans cookies");
 
-
+      checkAuth();
       navigate("/catalogue", { replace: true });
     } catch (err) {
       setError(err.message);

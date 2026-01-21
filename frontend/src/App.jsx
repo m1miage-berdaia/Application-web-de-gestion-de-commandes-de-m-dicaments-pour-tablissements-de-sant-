@@ -19,18 +19,18 @@ function App() {
   const location = useLocation();
 
   const hideNavbarRoutes = ["/login", "/signup"];
-  const { user, logout, loading } = useContext(AuthContext);
+  const { user, logout, loading, checkAuth} = useContext(AuthContext);
 
   const shouldShowNavbar = !hideNavbarRoutes.includes(location.pathname);
   return (
     <div>
-      {shouldShowNavbar && !loading && <Navbar user={user} logout={logout} />}
+      {shouldShowNavbar && !loading && <Navbar user={user} logout={logout} loading={loading} />}
       <Suspense fallback={<div>Loading...</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/catalogue" element={<Catalogue />} />
           <Route path="/reference/:id" element={<ReferenceDetails />} />
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<Login  checkAuth={checkAuth} />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/profile" element={<Profile user={user} loading={loading} />} />
           <Route path="/etablissement" element={<Etablissement user={user} />} />
