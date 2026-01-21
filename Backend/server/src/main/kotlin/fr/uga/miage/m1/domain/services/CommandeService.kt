@@ -3,16 +3,21 @@ package fr.uga.miage.m1.domain.services
 import fr.uga.miage.m1.domain.models.Commande
 import fr.uga.miage.m1.domain.models.CommandeDetail
 import fr.uga.miage.m1.domain.models.CommandeWithEmploye
+import fr.uga.miage.m1.domain.models.FillPanierResult
+import fr.uga.miage.m1.domain.models.LigneCopied
 import fr.uga.miage.m1.domain.ports.`in`.CommandeUseCases
 import fr.uga.miage.m1.domain.ports.out.CommandeRepositoryPort
 import fr.uga.miage.m1.domain.ports.out.LigneCommandeRepositoryPort
 import fr.uga.miage.m1.domain.ports.out.ReferenceRepositoryPort
 import fr.uga.miage.m1.exeptions.rest.CommandeNotFoundException
+import fr.uga.miage.m1.exeptions.rest.InvalidOperationException
 import fr.uga.miage.m1.exeptions.rest.ReferenceNotFoundException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
+import reactor.core.publisher.Flux
 import reactor.core.publisher.Mono
+
 
 @Service
 class CommandeService(
@@ -43,14 +48,12 @@ class CommandeService(
                     .flatMap { panier ->
                         ligneCommandeRepository.findByCommandeIdAndCip(panier.nCommande, cip)
                             .flatMap { existingLigne ->
-                                // Update existing line
                                 ligneCommandeRepository.updateQuantite(
                                     existingLigne.idLigneCommande,
                                     existingLigne.quantite + quantite
                                 ).map { panier.nCommande to existingLigne.idLigneCommande }
                             }
                             .switchIfEmpty(
-                                // Create new line
                                 ligneCommandeRepository.createLigneCommande(
                                     commandeId = panier.nCommande,
                                     cip = cip,
@@ -66,4 +69,51 @@ class CommandeService(
         return commandeRepository.updateCommandeType(commandeId, employeEmail, nomType)
             .switchIfEmpty(Mono.error(CommandeNotFoundException(commandeId)))
     }
+    override fun getPanierByEmployeEmail(email: String): Mono<CommandeDetail> {
+        return commandeRepository.findPanierDetailByEmployeEmail(email)
+    }
+    override fun fillPanierFromCommandeType(employeEmail: String, commandeTypeId: Long): Mono<FillPanierResult> {
+        return commandeRepository.findDetailByIdAndEmployeEmail(commandeTypeId, employeEmail)
+            .switchIfEmpty(Mono.error(CommandeNotFoundException(commandeTypeId)))
+            .flatMap { commandeType ->
+                if (commandeType.nomType == null) {
+                    return@flatMap Mono.error<FillPanierResult>(
+                        InvalidOperationException("Cette commande n'est pas un type de commande (nomType est null)")
+                    )
+                }
+
+                commandeRepository.findOrCreatePanierByEmployeEmail(employeEmail)
+                    .flatMap { panier ->
+                        Flux.fromIterable(commandeType.lignes)
+                            .concatMap { ligne ->
+                                ligneCommandeRepository.upsertLigneCommande(
+                                    commandeId = panier.nCommande,
+                                    cip = ligne.referenceCip,
+                                    quantite = ligne.quantite,
+                                    prixAchat = ligne.prixDAchat
+                                ).map { action ->
+                                    LigneCopied(
+                                        cip = ligne.referenceCip,
+                                        nomReference = ligne.referenceLibelle,
+                                        quantite = ligne.quantite,
+                                        action = action
+                                    )
+                                }
+                            }
+                            .collectList()
+                            .map { lignesCopied ->
+                                FillPanierResult(
+                                    nPanier = panier.nCommande,
+                                    commandeTypeId = commandeType.nCommande,
+                                    commandeTypeNom = commandeType.nomType!!,
+                                    lignesCopiees = lignesCopied
+                                )
+                            }
+                    }
+            }
+    }
+
+
+
+
 }

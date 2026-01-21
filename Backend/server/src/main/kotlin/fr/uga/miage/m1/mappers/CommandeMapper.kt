@@ -105,4 +105,19 @@ class CommandeMapper {
         totalPages = totalPages,
         last = isLast
     )
+    fun FillPanierResult.toResponse(): FillPanierFromTypeResponse = FillPanierFromTypeResponse(
+        message = "Panier rempli avec succès depuis le type '${commandeTypeNom}'",
+        nPanier = nPanier,
+        commandeTypeId = commandeTypeId,
+        commandeTypeNom = commandeTypeNom,
+        lignesCopiees = lignesCopiees.map {
+            LigneCopiedInfo(
+                cip = it.cip,
+                nomReference = it.nomReference,
+                quantite = it.quantite,
+                action = it.action
+            )
+        }
+    )
+
 }

@@ -100,4 +100,14 @@ interface JpaCommandeRepository : ReactiveJpaRepository<CommandeEntity, Long> {
         @Param("email") email: String,
         @Param("nomType") nomType: String
     ): Mono<Int>
+    @Query("""
+    SELECT DISTINCT c FROM CommandeEntity c
+    LEFT JOIN FETCH c.lignes l
+    LEFT JOIN FETCH l.reference r
+    JOIN c.employe e
+    WHERE e.email = :email 
+    AND c.etat = fr.uga.miage.m1.models.enums.EtatCommande.PANIER
+""")
+    fun findPanierDetailByEmployeEmail(@Param("email") email: String): Mono<CommandeEntity>
+
 }

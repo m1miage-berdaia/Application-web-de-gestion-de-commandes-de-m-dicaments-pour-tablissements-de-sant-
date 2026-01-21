@@ -53,4 +53,36 @@ interface JpaLigneCommandeRepository : ReactiveJpaRepository<LigneCommandeEntity
         @Param("ligneId") ligneId: Long,
         @Param("email") email: String
     ): Mono<Int>
+    @Modifying
+    @Query(value = """
+    MERGE INTO BERDAIA.ligne_commande_entity t
+    USING (
+        SELECT 
+            :commandeId as n_commande,
+            :cip as cip,
+            :quantite as quantite,
+            :prixAchat as prixdachat
+        FROM dual
+    ) s
+    ON (t.n_commande = s.n_commande AND t.cip = s.cip)
+    WHEN MATCHED THEN
+        UPDATE SET t.quantite = t.quantite + s.quantite
+    WHEN NOT MATCHED THEN
+        INSERT (id_ligne_commande, n_commande, cip, quantite, prixdachat, livrable)
+        VALUES (
+            (SELECT COALESCE(MAX(id_ligne_commande), 0) + 1 FROM BERDAIA.ligne_commande_entity),
+            s.n_commande,
+            s.cip,
+            s.quantite,
+            s.prixdachat,
+            0
+        )
+""", nativeQuery = true)
+    fun upsertLigneCommande(
+        @Param("commandeId") commandeId: Long,
+        @Param("cip") cip: Long,
+        @Param("quantite") quantite: Int,
+        @Param("prixAchat") prixAchat: Double
+    ): Mono<Int>
+
 }

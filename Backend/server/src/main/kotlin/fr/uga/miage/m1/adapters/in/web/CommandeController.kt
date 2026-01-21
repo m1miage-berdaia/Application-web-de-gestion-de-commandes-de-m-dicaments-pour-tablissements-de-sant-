@@ -1,6 +1,7 @@
 package fr.uga.miage.m1.adapters.`in`.web
 
 import fr.uga.miage.m1.domain.ports.`in`.CommandeUseCases
+import fr.uga.miage.m1.responses.FillPanierFromTypeResponse
 import fr.uga.miage.m1.endpoints.CommandeEndpoints
 import fr.uga.miage.m1.mappers.CommandeMapper
 import fr.uga.miage.m1.request.AddToCartRequest
@@ -72,4 +73,20 @@ class CommandeController(
             }
             .map { response -> ResponseEntity.ok(response) }
     }
+    override fun getMyPanier(userDetails: UserDetails): Mono<ResponseEntity<CommandeDetailResponse>> {
+        return commandeUseCases.getPanierByEmployeEmail(userDetails.username)
+            .map { detail -> with(commandeMapper) { detail.toDetailResponse() } }
+            .map { response -> ResponseEntity.ok(response) }
+            .defaultIfEmpty(ResponseEntity.notFound().build())
+    }
+    override fun fillPanierFromType(
+        userDetails: UserDetails,
+        commandeTypeId: Long
+    ): Mono<ResponseEntity<FillPanierFromTypeResponse>> {
+        return commandeUseCases.fillPanierFromCommandeType(userDetails.username, commandeTypeId)
+            .map { result -> with(commandeMapper) { result.toResponse() } }
+            .map { response -> ResponseEntity.ok(response) }
+    }
+
+
 }

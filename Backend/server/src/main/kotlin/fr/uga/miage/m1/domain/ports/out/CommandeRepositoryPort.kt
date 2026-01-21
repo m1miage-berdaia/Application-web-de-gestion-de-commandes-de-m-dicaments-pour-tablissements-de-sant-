@@ -14,4 +14,5 @@ interface CommandeRepositoryPort {
     fun findByEtablissementSiret(siret: Long, pageable: Pageable): Mono<Page<CommandeWithEmploye>>
     fun findOrCreatePanierByEmployeEmail(email: String): Mono<PanierInfo>
     fun updateCommandeType(commandeId: Long, employeEmail: String, nomType: String): Mono<Unit>
+    fun findPanierDetailByEmployeEmail(email: String): Mono<CommandeDetail>
 }

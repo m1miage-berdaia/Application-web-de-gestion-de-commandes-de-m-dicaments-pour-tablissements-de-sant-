@@ -100,4 +100,9 @@ class CommandeRepositoryAdapter(
                 }
             }
     }
+    override fun findPanierDetailByEmployeEmail(email: String): Mono<CommandeDetail> {
+        return jpaCommandeRepository.findPanierDetailByEmployeEmail(email)
+            .map { entity -> with(commandeMapper) { entity.toDetailDomain() } }
+    }
+
 }

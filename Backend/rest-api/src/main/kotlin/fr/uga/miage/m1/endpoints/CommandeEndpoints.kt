@@ -5,6 +5,7 @@ import fr.uga.miage.m1.request.SetCommandeTypeRequest
 import fr.uga.miage.m1.responses.AddToCartResponse
 import fr.uga.miage.m1.responses.CommandeDetailResponse
 import fr.uga.miage.m1.responses.CommandeResponse
+import fr.uga.miage.m1.responses.FillPanierFromTypeResponse
 import fr.uga.miage.m1.responses.PageResponse
 import fr.uga.miage.m1.responses.SetCommandeTypeResponse
 import io.swagger.v3.oas.annotations.Operation
@@ -130,4 +131,54 @@ interface CommandeEndpoints {
         @PathVariable id: Long,
         @Valid @RequestBody request: SetCommandeTypeRequest
     ): Mono<ResponseEntity<SetCommandeTypeResponse>>
+    @Operation(
+        summary = "Récupérer mon panier",
+        description = """
+        Récupère le panier actif (PANIER) de l'employé connecté avec toutes ses lignes.
+        
+        - Si aucun panier n'existe, retourne 404
+        - Retourne uniquement la commande avec etat = PANIER
+    """,
+        security = [SecurityRequirement(name = "bearerAuth")]
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Panier récupéré avec succès."),
+            ApiResponse(responseCode = "404", description = "Aucun panier actif."),
+            ApiResponse(responseCode = "401", description = "Non authentifié.")
+        ]
+    )
+    @GetMapping("/panier")
+    fun getMyPanier(
+        @AuthenticationPrincipal userDetails: UserDetails
+    ): Mono<ResponseEntity<CommandeDetailResponse>>
+    @Operation(
+        summary = "Remplir le panier à partir d'un type de commande",
+        description = """
+        Copie toutes les lignes d'un type de commande (template) dans le panier actif de l'employé.
+        
+        - Le type de commande doit appartenir à l'employé connecté
+        - Le type de commande doit avoir un nomType (être un template)
+        - Si le panier n'existe pas, il sera créé automatiquement
+        - Si un produit existe déjà dans le panier, les quantités seront additionnées
+        - Sinon, une nouvelle ligne sera créée
+    """,
+        security = [SecurityRequirement(name = "bearerAuth")]
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Panier rempli avec succès."),
+            ApiResponse(responseCode = "404", description = "Type de commande introuvable."),
+            ApiResponse(responseCode = "403", description = "Type de commande appartient à un autre employé."),
+            ApiResponse(responseCode = "400", description = "La commande n'est pas un type (nomType null)."),
+            ApiResponse(responseCode = "401", description = "Non authentifié.")
+        ]
+    )
+    @PostMapping("/panier/fill-from-type/{commandeTypeId}")
+    fun fillPanierFromType(
+        @AuthenticationPrincipal userDetails: UserDetails,
+        @Parameter(description = "ID du type de commande (template)")
+        @PathVariable commandeTypeId: Long
+    ): Mono<ResponseEntity<FillPanierFromTypeResponse>>
+
 }

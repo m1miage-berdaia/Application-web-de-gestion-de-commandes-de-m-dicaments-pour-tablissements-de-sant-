@@ -90,4 +90,19 @@ class LigneCommandeRepositoryAdapter(
                 }
             }
     }
+    override fun upsertLigneCommande(
+        commandeId: Long,
+        cip: Long,
+        quantite: Int,
+        prixAchat: Double
+    ): Mono<String> {
+        return jpaLigneCommandeRepository.upsertLigneCommande(commandeId, cip, quantite, prixAchat)
+            .flatMap { rowsAffected ->
+                jpaLigneCommandeRepository.findByCommandeIdAndCip(commandeId, cip)
+                    .map { ligne ->
+                        if (ligne.quantite > quantite) "UPDATED" else "ADDED"
+                    }
+            }
+    }
+
 }
