@@ -8,7 +8,8 @@ import org.springframework.http.ResponseEntity
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.RestController
 import reactor.core.publisher.Mono
-
+import org.springframework.security.core.annotation.AuthenticationPrincipal
+import fr.uga.miage.m1.request.UpdateEmployeRequest
 @RestController
 class EmployeController(
     private val employeUseCases: EmployeUseCases,
@@ -20,4 +21,18 @@ class EmployeController(
             .map { info -> with(employeMapper) { info.toInfoResponse() } }
             .map { response -> ResponseEntity.ok(response) }
     }
+
+
+    override fun updateMyInfo(
+        @AuthenticationPrincipal userDetails: UserDetails,
+        req: UpdateEmployeRequest
+    ): Mono<ResponseEntity<EmployeInfoResponse>> =
+        employeUseCases.updateEmployeInfoByEmail(
+            email = userDetails.username,
+            nom = req.nom,
+            prenom = req.prenom,
+            telephone = req.telephone
+        )
+            .map { employeMapper.run { it.toInfoResponse() } }
+            .map { ResponseEntity.ok(it) }
 }

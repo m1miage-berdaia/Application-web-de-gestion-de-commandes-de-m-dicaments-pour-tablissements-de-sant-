@@ -13,4 +13,12 @@ interface ReferenceRepositoryPort {
     fun findById(cip: Long): Mono<ReferenceDetail>
     fun findPrescriptionsByCip(cip: Long): Mono<List<Prescription>>
     fun findReferenceByCip(cip: Long): Mono<ReferenceSimple>
+    fun search(
+        q: String?,
+        generique: Boolean,
+        horsStock: Boolean,
+        disponible: Boolean,
+        pageable: Pageable
+    ): Mono<Page<Reference>>
+
 }

@@ -28,4 +28,25 @@ class ReferenceService(
     override fun getPrescriptionsByCip(cip: Long): Mono<List<Prescription>> =
         referenceRepository.findPrescriptionsByCip(cip)
             .switchIfEmpty(Mono.error(ReferenceNotFoundException(cip)))
+
+    override fun searchReferences(
+        q: String,
+        page: Int,
+        size: Int,
+        generique: Boolean,
+        horsStock: Boolean,
+        disponible: Boolean
+    ): Mono<Page<Reference>> {
+
+        val pageable = PageRequest.of(page, size)
+
+        return referenceRepository.search(
+            q = q,
+            generique = generique,
+            horsStock = horsStock,
+            disponible = disponible,
+            pageable = pageable
+        )
+    }
+
 }

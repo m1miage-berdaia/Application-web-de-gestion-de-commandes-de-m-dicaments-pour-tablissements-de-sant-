@@ -10,4 +10,12 @@ interface ReferenceUseCases {
     fun getAllReferences(page: Int, size: Int): Mono<Page<Reference>>
     fun getReferenceDetail(cip: Long): Mono<ReferenceDetail>
     fun getPrescriptionsByCip(cip: Long): Mono<List<Prescription>>
+    fun searchReferences(
+        q: String,
+        page: Int,
+        size: Int,
+        generique: Boolean,
+        horsStock: Boolean,
+        disponible: Boolean
+    ): Mono<Page<Reference>>
 }

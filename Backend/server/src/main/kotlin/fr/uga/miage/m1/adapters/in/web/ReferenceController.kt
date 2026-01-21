@@ -10,6 +10,7 @@ import fr.uga.miage.m1.responses.ReferenceResponse
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.RestController
 import reactor.core.publisher.Mono
+import fr.uga.miage.m1.responses.ReferenceSearchResponse
 
 @RestController
 class ReferenceController(
@@ -34,4 +35,32 @@ class ReferenceController(
             .map { prescriptions -> prescriptions.map { with(referenceMapper) { it.toResponse() } } }
             .map { responses -> ResponseEntity.ok(responses) }
     }
-}
+        override fun search(
+            q: String?,
+            generique: Boolean,
+            horsStock: Boolean,
+            disponible: Boolean,
+            page: Int,
+            size: Int
+        ): Mono<ResponseEntity<List<ReferenceSearchResponse>>> {
+
+            return referenceUseCases
+                .searchReferences(
+                    q = q ?: "",
+                    page = page,
+                    size = size,
+                    generique = generique,
+                    horsStock = horsStock,
+                    disponible = disponible
+                )
+                .map { pageResult ->
+                    pageResult.content.map {
+                        referenceMapper.run { it.toSearchResponse() }
+                    }
+                }
+                .map { ResponseEntity.ok(it) }
+        }
+    }
+
+
+

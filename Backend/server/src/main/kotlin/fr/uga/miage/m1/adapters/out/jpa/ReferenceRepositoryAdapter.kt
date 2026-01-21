@@ -51,4 +51,44 @@ class ReferenceRepositoryAdapter(
         return jpaReferenceRepository.findById<ReferenceEntity>(cip)
             .map { entity -> ReferenceSimple(cip = entity.cip, prix = entity.prix) }
     }
+
+
+    override fun search(
+        q: String?,
+        generique: Boolean,
+        horsStock: Boolean,
+        disponible: Boolean,
+        pageable: Pageable
+    ): Mono<Page<Reference>> {
+
+        val offset = pageable.offset
+        val limit = offset + pageable.pageSize
+
+        val contentMono = jpaReferenceRepository.searchPaginated(
+            q = q,
+            generique = if (generique) 1 else 0,
+            horsStock = if (horsStock) 1 else 0,
+            disponible = if (disponible) 1 else 0,
+            offset = offset,
+            limit = limit
+        )
+            .map { mapper.run { it.toDomain() } }
+            .collectList()
+
+        val countMono = jpaReferenceRepository.countSearch(
+            q = q,
+            generique = if (generique) 1 else 0,
+            horsStock = if (horsStock) 1 else 0,
+            disponible = if (disponible) 1 else 0
+        )
+
+        return contentMono.zipWith(countMono)
+            .map { PageImpl(it.t1, pageable, it.t2) }
+    }
+
 }
+
+
+
+
+

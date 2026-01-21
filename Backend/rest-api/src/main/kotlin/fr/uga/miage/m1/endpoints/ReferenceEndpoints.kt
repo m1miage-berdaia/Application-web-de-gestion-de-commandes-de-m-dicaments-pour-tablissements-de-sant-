@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import reactor.core.publisher.Mono
+import fr.uga.miage.m1.responses.ReferenceSearchResponse
 
 @Tag(
     name = "Références",
@@ -69,4 +70,14 @@ interface ReferenceEndpoints {
         @Parameter(description = "Code CIP de la référence")
         @PathVariable cip: Long
     ): Mono<ResponseEntity<List<PrescriptionResponse>>>
+
+    @GetMapping("/search")
+    fun search(
+        @RequestParam(required = false) q: String?,
+        @RequestParam(defaultValue = "false") generique: Boolean,
+        @RequestParam(defaultValue = "false") horsStock: Boolean,
+        @RequestParam(defaultValue = "false") disponible: Boolean,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "20") size: Int
+    ): Mono<ResponseEntity<List<ReferenceSearchResponse>>>
 }

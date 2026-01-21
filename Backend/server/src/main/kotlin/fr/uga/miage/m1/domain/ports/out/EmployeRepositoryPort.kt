@@ -9,5 +9,10 @@ interface EmployeRepositoryPort {
     fun findByEmail(email: String): Mono<Employe>
     fun existsByEmail(email: String): Mono<Boolean>
     fun findInfoByEmail(email: String): Mono<EmployeInfo>
-
+    fun updateInfoByEmail(
+        email: String,
+        nom: String?,
+        prenom: String?,
+        telephone: Int?
+    ): Mono<EmployeInfo>
 }

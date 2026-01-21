@@ -15,4 +15,12 @@ class EmployeService(
     override fun getEmployeInfoByEmail(email: String): Mono<EmployeInfo> =
         employeRepository.findInfoByEmail(email)
             .switchIfEmpty(Mono.error(EmployeNotFoundException(email)))
+
+    override fun updateEmployeInfoByEmail(
+        email: String,
+        nom: String?,
+        prenom: String?,
+        telephone: Int?
+    ): Mono<EmployeInfo> =
+        employeRepository.updateInfoByEmail(email, nom, prenom, telephone)
 }
