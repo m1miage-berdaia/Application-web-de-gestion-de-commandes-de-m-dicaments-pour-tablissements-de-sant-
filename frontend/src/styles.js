@@ -1,7 +1,7 @@
 const styles = {
   paddingX: "sm:px-16 px-6",
-  paddingY: "sm:py-16 py-28",
-  padding: "sm:px-16 px-12 sm:py-16 py-10",
+  paddingY: "py-20",
+  padding: "max-w-7xl mx-auto pt-20 pb-10",
   paddingTop: "pt-20",
 
   heroHeadText:

@@ -31,7 +31,7 @@ class SecurityConfig {
             .cors { cors -> }
             .authorizeExchange { exchanges ->
                 exchanges
-                    .pathMatchers("/api/auth/register", "/api/auth/login").permitAll()
+                    .pathMatchers("/api/auth/**").permitAll()
                     .pathMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                     .anyExchange().authenticated()
             }

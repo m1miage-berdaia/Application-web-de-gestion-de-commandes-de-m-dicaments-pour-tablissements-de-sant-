@@ -1,35 +1,68 @@
+import { useState } from "react";
 
+export const Reference = ({ nom, prix, stockPhysique, stockLogique }) => {
+  const [adding, setAdding] = useState(false);
 
-export const Reference = ({ nom, forme, prix, image }) => {
+  const handleAddToCart = async (e) => {
+    e.stopPropagation();
+    if (adding) return;
 
+    setAdding(true);
+    try {
+      // TODO: Remplacer par vraie API
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      alert("Ajouté au panier !");
+    } catch (error) {
+      console.error("Erreur ajout panier:", error);
+    } finally {
+      setAdding(false);
+    }
+  };
 
-    return (
-        <div className="max-w-xl w-full h-full min-h-[20vw] flex flex-col bg-white rounded-lg shadow p-4 items-center justify-between">
-            <img
-                src={image}
-                alt={nom}
-                className="w-[120px] h-full object-contain"
-            />
-            <div className="w-full text-left mb-2 mt-2">
-                <h2 className="font-semibold">
-                    {nom}
-                </h2>
-                <p className="text-black/70">{forme}</p>
-            </div>
-            <div className="w-full flex items-center justify-between mb-4">
-        <span className="text-[14px] font-semibold ml-auto text-cerulean-crayola">
-          € {prix} EUR
-        </span>
-            </div>
-            <button
-                className="text-[15px] border-1 flex justify-center items-center hover:cursor-pointer bg-white border-green-pigment text-green-pigment hover:bg-green-pigment hover:text-white font-normal hover:font-semibold px-20 py-1 rounded-lg transition-all duration-200 w-1/2 active:bg-blue-600 active:border-blue-600 whitespace-nowrap"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    // TODO: Ajouter la logique pour ajouter au panier
-                    alert('Ajouté au panier !');
-                }}
-            >Ajouter Panier
-            </button>
+  const stockDispo = stockPhysique || 0;
+  const isInStock = stockDispo > 0;
+  const stockClass = isInStock
+    ? "bg-green-100 text-green-800 border-green-200"
+    : "bg-gray-100 text-gray-600 border-gray-200";
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Nom et description */}
+      <div className="mb-2 h-2/3">
+        <h3 className="font-semibold text-gray-900 text-sm leading-tight line-clamp-3 mb-2 group-hover:text-green-pigment transition-colors">
+          {nom}
+        </h3>
+
+        {/* Stocks */}
+        {/* {(stockPhysique !== undefined || stockLogique !== undefined) && (
+          <div className="flex gap-2 mb-3">
+            <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold border ${stockClass}`}>
+              Stock: {stockPhysique ?? 0}
+            </span>
+            {stockLogique !== undefined && (
+              <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border-blue-200">
+                Logique: {stockLogique}
+              </span>
+            )}
+          </div>
+        )} */}
+      </div>
+
+      {/* Prix */}
+      <div className="mb-3">
+        <div className="text-sm font-bold text-blue-jeans">
+          {prix?.toFixed(2)} €
         </div>
-    );
+      </div>
+
+      {/* Bouton action */}
+      <button
+        onClick={handleAddToCart}
+        disabled={!isInStock || adding}
+        className="px-8 py-2 rounded-full bg-green-pigment text-white text-sm  disabled:bg-gray-400 disabled:cursor-not-allowed hover:bg-shamrock-green active:scale-95 transition-all shadow-lg"
+      >
+        Ajouter
+      </button>
+    </div>
+  );
 };

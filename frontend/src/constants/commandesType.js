@@ -1,7 +1,3 @@
-import image1 from "./1.png";
-import image2 from "./2.png";
-import image3 from "./3.png";
-import image4 from "./4.png";
 
 export const commandesType = [
   {
@@ -15,28 +11,24 @@ export const commandesType = [
         description: "Comprimé effervescent - Paracétamol",
         quantite: 5,
         prix: 50,
-        image: image1,
       },
       {
         nom: "Doliprane 1000mg",
         description: "Comprimé - Paracétamol",
         quantite: 5,
         prix: 55,
-        image: image2,
       },
       {
         nom: "Efferalgan Vitamine C",
         description: "Comprimé effervescent - Paracétamol + Vitamine C",
         quantite: 4,
         prix: 48,
-        image: image3,
       },
       {
         nom: "Ibuprofène 400mg",
         description: "Comprimé pelliculé",
         quantite: 3,
         prix: 47,
-        image: image4,
       },
     ],
   },
@@ -51,28 +43,24 @@ export const commandesType = [
         description: "Comprimé effervescent - Paracétamol",
         quantite: 3,
         prix: 35,
-        image: image1,
       },
       {
         nom: "Doliprane 1000mg",
         description: "Comprimé - Paracétamol",
         quantite: 4,
         prix: 40,
-        image: image2,
       },
       {
         nom: "Efferalgan Vitamine C",
         description: "Comprimé effervescent - Paracétamol + Vitamine C",
         quantite: 3,
         prix: 42,
-        image: image3,
       },
       {
         nom: "Ibuprofène 400mg",
         description: "Comprimé pelliculé",
         quantite: 2,
         prix: 33,
-        image: image4,
       },
     ],
   },

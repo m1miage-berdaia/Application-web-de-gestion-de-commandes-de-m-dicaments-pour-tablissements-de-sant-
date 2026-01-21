@@ -13,6 +13,7 @@ import livraison_icon from "./2.png";
 import tarif_icon from "./3.png";
 import securite_icon from "./4.png";
 import support_icon from "./5.png";
+import trash_icon from "./trash.svg";
 
 export {
   logo,
@@ -30,4 +31,5 @@ export {
   tarif_icon,
   securite_icon,
   support_icon,
+  trash_icon,
 };

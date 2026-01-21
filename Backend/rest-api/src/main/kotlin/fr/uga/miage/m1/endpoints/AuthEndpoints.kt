@@ -49,4 +49,12 @@ interface AuthEndpoints {
     @PostMapping("/login")
     fun login(@Valid @RequestBody req: LoginRequest): Mono<ResponseEntity<AuthResponse>>
 
+    @Operation(summary = "Déconnexion (logout)")
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Déconnexion réussie.")
+        ]
+    )
+    @PostMapping("/logout")
+    fun logout(): Mono<ResponseEntity<AuthResponse>>
 }

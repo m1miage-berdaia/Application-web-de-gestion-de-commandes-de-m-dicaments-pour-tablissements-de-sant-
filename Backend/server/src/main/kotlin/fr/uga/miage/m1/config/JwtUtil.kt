@@ -9,7 +9,7 @@ import java.util.*
 class JwtUtil {
     private val secret = System.getenv("JWT_SECRET")?.toByteArray() ?: "changeThisSecretToSomethingVeryLongAndSafe".toByteArray()
     private val key = Keys.hmacShaKeyFor(secret)
-    private val validityMs = 3600_000L
+    private val validityMs = 30 * 24 * 60 * 60 * 1000L // 30 jours
 
     fun generateToken(username: String): String {
         val now = Date()

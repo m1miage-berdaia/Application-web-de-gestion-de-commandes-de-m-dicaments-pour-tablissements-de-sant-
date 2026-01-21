@@ -21,21 +21,21 @@ export const SearchBar = ({ onSearch }) => {
     };
 
     return (
-        <div className="w-full max-w-xl mx-auto flex flex-row gap-7 my-7">
-            <div className="flex items-center flex-grow border border-gray-300 rounded-lg focus-within:ring-2 focus-within:ring-green-pigment">
+        <div className="w-full max-w-xl mx-auto flex flex-row gap-7 mb-7 text-[15px]">
+            <div className="flex items-center grow border border-gray-300 rounded-full focus-within:ring focus-within:ring-green-pigment pl-4 pr-0">
                 <input
                     type="text"
                     placeholder="Rechercher par nom ou fabricant..."
                     value={query}
                     onChange={handleQueryChange}
-                    className="flex-grow p-2 rounded-l-lg focus:outline-none"
+                    className="grow p-2 rounded-l-lg focus:outline-none"
                     onKeyDown={e => {
                         if(e.key === 'Enter') handleSearchClick();
                     }}
                 />
                 <button
                     type="button"
-                    className="p-2 rounded-lg hover:bg-green-pigment hover:cursor-pointer transition"
+                    className="p-3 hover:bg-green-pigment hover:cursor-pointer transition rounded-full"
                     aria-label="Rechercher"
                     onClick={handleSearchClick}
                     onMouseEnter={() => setIsHovering(true)}
@@ -45,7 +45,7 @@ export const SearchBar = ({ onSearch }) => {
                     <img
                         src={isHovering ? searchIconHover : searchIcon}
                         alt="Icône recherche"
-                        className="w-6 h-6"
+                        className="w-4.5 y-full"
                     />
                 </button>
             </div>
@@ -54,7 +54,7 @@ export const SearchBar = ({ onSearch }) => {
                     type="checkbox"
                     checked={generiqueOnly}
                     onChange={handleCheckboxChange}
-                    className="form-checkbox h-5 w-5 text-shamrock-green"
+                    className="form-checkbox h-5 w-5 checked:bg-green-pigment hover:cursor-pointer"
                 />
                 <span>Générique</span>
             </label>

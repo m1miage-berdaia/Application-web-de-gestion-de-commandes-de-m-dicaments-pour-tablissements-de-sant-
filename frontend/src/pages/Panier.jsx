@@ -1,27 +1,35 @@
+import { trash_icon } from "../assets";
 import { styles } from "../styles";
 import { useState } from "react";
+import * as images from "../assets/index.js";
 
+/* ===================== MODAL ===================== */
 const ConfirmDeleteModal = ({ item, onCancel, onConfirm }) => {
   if (!item) return null;
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-lg">
-        <h2 className="text-lg font-bold mb-4">Confirmation</h2>
-        <p className="mb-6">
-          Voulez-vous vraiment supprimer <strong>{item.libelle}</strong> du
-          panier ?
+      <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl">
+        <h2 className="text-xl font-bold mb-3 text-gray-900">Confirmation</h2>
+
+        <p className="mb-6 text-gray-600">
+          Voulez-vous vraiment supprimer{" "}
+          <strong className="text-gray-900">{item.libelle}</strong> du panier ?
         </p>
-        <div className="flex justify-end gap-4">
+
+        <div className="flex justify-end gap-3">
           <button
             onClick={onCancel}
-            className="px-4 py-2 rounded border hover:bg-black/10 transition-all font-medium hover:cursor-pointer"
+            className="px-5 py-2 rounded-full border text-gray-700
+                       hover:bg-gray-200 hover:cursor-pointer transition font-medium"
           >
             Annuler
           </button>
+
           <button
             onClick={onConfirm}
-            className="px-4 py-2 rounded font-medium bg-red-600 text-white hover:bg-red-700 hover:cursor-pointer transition-all"
+            className="px-5 py-2 rounded-full hover:cursor-pointer font-medium bg-red-600 text-white
+                       hover:bg-red-700 transition"
           >
             Supprimer
           </button>
@@ -31,6 +39,7 @@ const ConfirmDeleteModal = ({ item, onCancel, onConfirm }) => {
   );
 };
 
+/* ===================== PANIER ===================== */
 const Panier = () => {
   const [cart, setCart] = useState([
     {
@@ -51,10 +60,21 @@ const Panier = () => {
 
   const [itemToDelete, setItemToDelete] = useState(null);
 
-  const updateQuantite = (id, quantite) => {
+  /* ===== Quantité ===== */
+  const increment = (id) => {
     setCart((prev) =>
       prev.map((item) =>
-        item.id === id ? { ...item, quantite: Math.max(1, quantite) } : item
+        item.id === id ? { ...item, quantite: item.quantite + 1 } : item
+      )
+    );
+  };
+
+  const decrement = (id) => {
+    setCart((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, quantite: Math.max(1, item.quantite - 1) }
+          : item
       )
     );
   };
@@ -71,37 +91,67 @@ const Panier = () => {
 
   return (
     <div className={`min-h-screen max-w-7xl mx-auto ${styles.padding} pb-40`}>
-      <h1 className="text-2xl font-bold mb-6">Mon panier</h1>
+      <h1 className="text-2xl font-bold mb-8 text-gray-900">Mon panier</h1>
 
-      <div className="bg-white shadow rounded-xl overflow-hidden">
+      {/* ===================== TABLE ===================== */}
+      <div className="bg-white shadow-lg rounded-2xl overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-gray-100">
-            <tr className="text-left">
-              <th className="p-3">Référence</th>
-              <th className="p-3">Prix unitaire</th>
-              <th className="p-3">Quantité</th>
-              <th className="p-3">Disponibilité</th>
-              <th className="p-3 text-right">Total</th>
-              <th className="p-3 text-center">Action</th>
+          <thead className="bg-blue-50 text-gray-600">
+            <tr>
+              <th className="p-4 text-left">Référence</th>
+              <th className="p-4">Prix unitaire</th>
+              <th className="p-4">Quantité</th>
+              <th className="p-4">Disponibilité</th>
+              <th className="p-4 text-right">Total</th>
+              <th className="p-4 text-center">Action</th>
             </tr>
           </thead>
+
           <tbody>
             {cart.map((item) => (
-              <tr key={item.id} className="border-b border-black/20">
-                <td className="p-3 font-medium">{item.libelle}</td>
-                <td className="p-3">{item.prixUnitaire.toFixed(2)} €</td>
-                <td className="p-3">
-                  <input
-                    type="number"
-                    min="1"
-                    value={item.quantite}
-                    onChange={(e) =>
-                      updateQuantite(item.id, Number(e.target.value))
-                    }
-                    className="w-16 border rounded px-2 py-1"
-                  />
+              <tr
+                key={item.id}
+                className="border-t hover:bg-gray-50 transition border-black/30"
+              >
+                <td className="p-4 font-medium text-gray-900">
+                  {item.libelle}
                 </td>
-                <td className="p-3">
+
+                <td className="p-4 text-center">
+                  {item.prixUnitaire.toFixed(2)} €
+                </td>
+
+                {/* ===== Compteur ===== */}
+                <td className="p-4">
+                  <div className="flex justify-center">
+                    <div className="flex items-center bg-gray-100 rounded-full ">
+                      <button
+                        onClick={() => decrement(item.id)}
+                        className="w-8 h-8 flex items-center justify-center
+                                   rounded-full text-lg font-bold text-gray-600
+                                   hover:bg-gray-200 hover:cursor-pointer transition"
+                      >
+                        −
+                      </button>
+
+                      <span className="w-8 text-center font-semibold text-gray-800">
+                        {item.quantite}
+                      </span>
+
+                      <button
+                        onClick={() => increment(item.id)}
+                        className="w-8 h-8 flex items-center justify-center
+                                   rounded-full text-lg font-bold text-gray-600
+                                   hover:bg-gray-200 transition hover:cursor-pointer"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                </td>
+
+                {/* ===== Stock ===== */}
+                <td className="p-4 text-center">
                   {item.stock === "EN_STOCK" ? (
                     <span className="text-green-600 font-semibold">
                       En stock
@@ -110,28 +160,17 @@ const Panier = () => {
                     <span className="text-red-600 font-semibold">Rupture</span>
                   )}
                 </td>
-                <td className="p-3 text-right font-semibold">
+
+                <td className="p-4 text-right font-semibold">
                   {(item.prixUnitaire * item.quantite).toFixed(2)} €
                 </td>
-                <td className="p-3 text-center">
+
+                <td className="p-4 text-center">
                   <button
                     onClick={() => setItemToDelete(item)}
-                    className="text-red-600 hover:text-red-800 hover:cursor-pointer"
+                    className="hover:cursor-pointer hover:bg-black/5 p-2 rounded-full transition"
                   >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m2 0H7m2-3h6a1 1 0 011 1v1H8V5a1 1 0 011-1z"
-                      />
-                    </svg>
+                    <img src={images.trash_icon} className="w-4" />
                   </button>
                 </td>
               </tr>
@@ -140,13 +179,17 @@ const Panier = () => {
         </table>
       </div>
 
-      <div className="fixed bottom-6 right-6 bg-white shadow-xl rounded-xl w-full max-w-sm">
+      {/* ===================== TOTAL FIXE ===================== */}
+      <div className="fixed bottom-10 bg-white shadow rounded-2xl w-full max-w-sm">
         <div className="p-6">
-          <div className="flex justify-between text-lg font-semibold mb-4">
-            <span>Total panier</span>
+          <div className="flex justify-between text-lg font-bold mb-4">
+            <span>Total</span>
             <span>{totalPanier.toFixed(2)} €</span>
           </div>
-          <button className="w-full bg-blue-jeans hover:bg-cerulean-crayola text-white py-3 rounded-lg font-medium hover:shadow-lg transition-all hover: cursor-pointer">
+
+          <button
+            className="px-8 py-2 rounded-full bg-green-pigment text-white text-sm font-semibold hover:bg-shamrock-green active:scale-95 transition-all shadow-lg hover:cursor-pointer"
+          >
             Valider la commande
           </button>
         </div>

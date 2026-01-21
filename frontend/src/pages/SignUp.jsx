@@ -4,11 +4,15 @@ import { useNavigate, Link } from "react-router-dom";
 export default function Signup() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    name: "",
+    nom: "",
+    prenom: "",
     email: "",
+    telephone: "",
+    etablissementSiret: "",
     password: "",
-    confirmPassword: "",
   });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (e) => {
     setFormData({
@@ -17,95 +21,181 @@ export default function Signup() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setError("");
 
-    if (formData.password !== formData.confirmPassword) {
-      alert("Les mots de passe ne correspondent pas");
+    if (formData.password.length < 6) {
+      setError("Le mot de passe doit faire au moins 6 caractères");
+      setLoading(false);
       return;
     }
 
-    console.log(formData);
-    navigate("/login");
+    try {
+      const response = await fetch("api/auth/register", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          nom: formData.nom.trim(),
+          prenom: formData.prenom.trim(),
+          email: formData.email.trim().toLowerCase(),
+          telephone: parseInt(formData.telephone.replace(/\D/g, "") || "0"),
+          etablissementSiret: parseInt(formData.etablissementSiret.replace(/\D/g, "")),
+          password: formData.password,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `Erreur ${response.status}`);
+      }
+
+      console.log("✅ Inscription réussie !");
+      navigate("/login", { 
+        replace: true, 
+        state: { message: "Compte créé ! Connectez-vous." }
+      });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-lg">
-        <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">
-          Créer un compte
-        </h2>
+    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-green-50 to-blue-50 py-12 px-4 text-sm">
+      <div className="w-full max-w-lg bg-white p-8 rounded-3xl shadow-2xl border border-green-100">
+        <div className="text-center mb-8">
+          <h2 className="text-3xl font-bold text-gray-900 mb-2">
+            Créer un compte
+          </h2>
+          <p className="text-gray-600">Rejoignez notre plateforme</p>
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Nom complet
-            </label>
-            <input
-              type="text"
-              name="name"
-              placeholder="John Doe"
-              value={formData.name}
-              onChange={handleChange}
-              required
-              className="w-full mt-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-pigment"
-            />
+        {error && (
+          <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-400 rounded-xl">
+            <p className="text-sm text-red-800 font-medium">{error}</p>
           </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Nom *
+              </label>
+              <input
+                name="nom"
+                type="text"
+                placeholder="Dupont"
+                value={formData.nom}
+                onChange={handleChange}
+                required
+                disabled={loading}
+                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-pigment focus:border-transparent disabled:opacity-50 transition-all"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Prénom *
+              </label>
+              <input
+                name="prenom"
+                type="text"
+                placeholder="Jean"
+                value={formData.prenom}
+                onChange={handleChange}
+                required
+                disabled={loading}
+                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-pigment focus:border-transparent disabled:opacity-50 transition-all"
+              />
+            </div>
+          </div>
+
           <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Email
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Email *
             </label>
             <input
-              type="email"
               name="email"
-              placeholder="exemple@email.com"
+              type="email"
+              placeholder="jean.dupont@example.com"
               value={formData.email}
               onChange={handleChange}
               required
-              className="w-full mt-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-pigment"
+              disabled={loading}
+              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-pigment focus:border-transparent disabled:opacity-50 transition-all"
             />
           </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Téléphone *
+              </label>
+              <input
+                name="telephone"
+                type="tel"
+                placeholder="0612345678"
+                value={formData.telephone}
+                onChange={handleChange}
+                required
+                disabled={loading}
+                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-pigment focus:border-transparent disabled:opacity-50 transition-all"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                SIRET Établissement *
+              </label>
+              <input
+                name="etablissementSiret"
+                type="text"
+                placeholder="12345678901234"
+                value={formData.etablissementSiret}
+                onChange={handleChange}
+                required
+                disabled={loading}
+                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-pigment focus:border-transparent disabled:opacity-50 transition-all"
+              />
+            </div>
+          </div>
+
           <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Mot de passe
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Mot de passe *
             </label>
             <input
-              type="password"
               name="password"
-              placeholder="••••••••"
+              type="password"
+              placeholder="••••••••••••"
               value={formData.password}
               onChange={handleChange}
               required
-              className="w-full mt-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-pigment"
+              minLength="6"
+              disabled={loading}
+              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-pigment focus:border-transparent disabled:opacity-50 transition-all"
             />
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Confirmer le mot de passe
-            </label>
-            <input
-              type="password"
-              name="confirmPassword"
-              placeholder="••••••••"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              required
-              className="w-full mt-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-pigment"
-            />
-          </div>
+
           <button
             type="submit"
-            className="w-full bg-green-pigment text-white py-2 rounded-lg font-semibold hover:bg-sheen-green hover:cursor-pointer transition"
+            disabled={loading}
+            className="w-full bg-green-pigment text-white py-3 rounded-xl font-semibold text-sm disabled:bg-green-pigment/70 disabled:cursor-not-allowed hover:bg-shamrock-green active:scale-[0.98] transition-all hover:cursor-pointer shadow-lg"
           >
-            S'inscrire
+            {loading ? "Création du compte..." : "S'inscrire"}
           </button>
         </form>
-        <p className="text-center text-sm text-gray-600 mt-6">
+
+        <p className="text-center text-sm text-gray-600 mt-8 pt-6 border-t border-gray-200">
           Déjà un compte ?{" "}
-          <Link
-            to="/login"
-            className="text-green-pigment font-medium hover:underline"
-          >
+          <Link to="/login" className="text-green-pigment font-semibold hover:underline">
             Se connecter
           </Link>
         </p>
