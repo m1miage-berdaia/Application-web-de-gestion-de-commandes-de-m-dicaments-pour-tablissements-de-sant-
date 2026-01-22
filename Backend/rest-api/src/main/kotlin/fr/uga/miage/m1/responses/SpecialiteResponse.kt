@@ -7,5 +7,6 @@ data class SpecialiteResponse(
     val voieAdministration: String,
     val titulaire: String,
     val substances: List<SubstanceResponse>,
-    val groupeGenerique: GroupeGeneriqueResponse?
+    val groupeGenerique: GroupeGeneriqueResponse?,
+    val typeGenerique: String
 )

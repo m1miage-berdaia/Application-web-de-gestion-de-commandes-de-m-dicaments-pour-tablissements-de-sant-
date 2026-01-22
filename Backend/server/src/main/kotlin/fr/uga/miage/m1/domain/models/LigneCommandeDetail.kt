@@ -7,5 +7,6 @@ data class LigneCommandeDetail(
     val livrable: Int,
     val referenceCip: Long,
     val referenceLibelle: String,
-    val referencePrix: Double
+    val referencePrix: Double,
+    val referenceStockLogique: Int
 )

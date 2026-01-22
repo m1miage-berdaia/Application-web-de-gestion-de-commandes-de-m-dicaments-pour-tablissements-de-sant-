@@ -9,16 +9,19 @@ export default function Catalogue() {
   const [references, setReferences] = useState([]);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [onlyGenerique, setOnlyGenerique] = useState(false);
+  const [outOfStock, setOutOfStock] = useState(false);
+  const [available, setAvailable] = useState(false);
   const [debounceTimer, setDebounceTimer] = useState(null);
 
-  // Reset page à 0 quand on change les filtres
+  // Reset page à 0 quand on change les filtres ou la recherche
   useEffect(() => {
     setCurrentPage(0);
-  }, [searchTerm, onlyGenerique]);
+  }, [searchTerm, onlyGenerique, outOfStock, available]);
 
   const fetchReferences = useCallback(
     async (page = 0, forceRefresh = false) => {
@@ -30,14 +33,22 @@ export default function Catalogue() {
           page: page.toString(),
           size: ITEMS_PER_PAGE.toString(),
           ...(searchTerm && { q: searchTerm }),
-          ...(onlyGenerique && { generique: "true" }),
+          ...(onlyGenerique && { isGeneric: "true" }),
+          ...(outOfStock && { outOfStock: "true" }),
+          ...(available && { available: "true" }),
         });
 
-        const response = await fetch(`api/references?${params}`, {
+        const hasFilters =
+          searchTerm || onlyGenerique || outOfStock || available;
+        const endpoint = hasFilters
+          ? `/api/references/search?${params}`
+          : `/api/references?${params}`;
+
+        console.log("🔍 Appel API:", endpoint);
+
+        const response = await fetch(endpoint, {
           credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
         });
 
         if (!response.ok) {
@@ -45,25 +56,41 @@ export default function Catalogue() {
           throw new Error(`Erreur API : ${response.status}`);
         }
 
-        const contentType = response.headers.get("content-type");
-        if (contentType && contentType.includes("application/json")) {
-          const data = await response.json();
-          setReferences(data.content || []);
-          setTotalPages(data.totalPages || 0);
+        const data = await response.json();
+
+        // Détection intelligente du format
+        let content, totalElements, totalPages;
+
+        if (Array.isArray(data)) {
+          // /search retourne tableau direct
+          content = data;
+          totalElements = data.length * 10; // Estimation (à ajuster)
+          totalPages = Math.ceil(totalElements / ITEMS_PER_PAGE);
+          console.log("📦 ARRAY - /search:", content.length, "éléments");
         } else {
-          const text = await response.text();
-          console.error("Réponse non JSON :", text);
-          throw new Error("La réponse de l'API n'est pas du JSON");
+          // /references retourne objet paginé
+          content = data.content || data.results || data.data || [];
+          totalElements =
+            data.totalElements || data.totalCount || content.length;
+          totalPages =
+            data.totalPages || Math.ceil(totalElements / ITEMS_PER_PAGE);
+          console.log("📦 OBJET - /references:", content.length, "éléments");
         }
+
+        setReferences(content);
+        setTotalPages(totalPages);
+        setTotalElements(totalElements);
       } catch (err) {
+        console.error("❌ Erreur:", err);
         setError(err.message);
       } finally {
         setLoading(false);
       }
     },
-    [searchTerm, onlyGenerique],
+    [searchTerm, onlyGenerique, outOfStock, available],
   );
-  // Debounce pour la recherche
+
+  // Debounce pour la recherche et les filtres
   useEffect(() => {
     if (debounceTimer) {
       clearTimeout(debounceTimer);
@@ -76,46 +103,12 @@ export default function Catalogue() {
     setDebounceTimer(timer);
 
     return () => clearTimeout(timer);
-  }, [searchTerm, onlyGenerique, fetchReferences]);
+  }, [searchTerm, onlyGenerique, outOfStock, available, fetchReferences]);
+
+  // Chargement de la page courante
   useEffect(() => {
-    const fetchReferences = async () => {
-      setLoading(true);
-      setError(null);
-
-      try {
-        const response = await fetch(
-          `api/references?page=${currentPage}&size=${ITEMS_PER_PAGE}`,
-          {
-            credentials: "include",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          },
-        );
-        if (!response.ok) {
-          if (response.status === 401) throw new Error("Session expirée");
-          throw new Error(`Erreur API : ${response.status}`);
-        }
-
-        const contentType = response.headers.get("content-type");
-        if (contentType && contentType.includes("application/json")) {
-          const data = await response.json();
-          setReferences(data.content || []);
-          setTotalPages(data.totalPages || 0);
-        } else {
-          const text = await response.text();
-          console.error("Réponse non JSON :", text);
-          throw new Error("La réponse de l'API n'est pas du JSON");
-        }
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchReferences();
-  }, [currentPage]);
+    fetchReferences(currentPage);
+  }, [currentPage, fetchReferences]);
 
   const renderPagination = () => {
     if (totalPages <= 1) return null;
@@ -152,26 +145,34 @@ export default function Catalogue() {
         <div className="flex gap-2">
           <button
             onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
-            disabled={currentPage === 0}
-            className="px-4 py-2 border hover:cursor-pointer text-sm border-gray-300 rounded-lg disabled:opacity-50 hover:bg-gray-50 transition-all font-medium"
+            disabled={currentPage === 0 || loading}
+            className="px-4 py-2 border hover:cursor-pointer text-sm border-gray-300 rounded-lg disabled:opacity-50 hover:bg-gray-50 transition-all font-medium disabled:cursor-not-allowed"
           >
             Précédent
           </button>
           <span className="px-4 py-2 text-sm text-gray-700 font-medium">
-            Page {currentPage + 1} sur {totalPages}
+            Page {currentPage + 1} sur {totalPages} (
+            {totalElements.toLocaleString()} résultats)
           </span>
           <button
             onClick={() =>
               setCurrentPage((p) => Math.min(totalPages - 1, p + 1))
             }
-            disabled={currentPage === totalPages - 1}
-            className="px-4 py-2 border border-gray-300 hover:cursor-pointer text-sm rounded-lg disabled:opacity-50 hover:bg-gray-50 transition-all font-medium"
+            disabled={currentPage === totalPages - 1 || loading}
+            className="px-4 py-2 border border-gray-300 hover:cursor-pointer text-sm rounded-lg disabled:opacity-50 hover:bg-gray-50 transition-all font-medium disabled:cursor-not-allowed"
           >
             Suivant
           </button>
         </div>
       </div>
     );
+  };
+
+  const clearAllFilters = () => {
+    setSearchTerm("");
+    setOnlyGenerique(false);
+    setOutOfStock(false);
+    setAvailable(false);
   };
 
   return (
@@ -185,16 +186,25 @@ export default function Catalogue() {
                 Catalogue
               </h1>
               <p className="text-gray-600 text-sm">
-                {totalPages > 0 && (
-                  <>{totalPages * ITEMS_PER_PAGE} références disponibles</>
+                {totalElements > 0 && (
+                  <>{totalElements.toLocaleString()} références disponibles</>
                 )}
               </p>
             </div>
+            {searchTerm || onlyGenerique || outOfStock || available ? (
+              <button
+                onClick={clearAllFilters}
+                className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-sm font-medium transition-all"
+              >
+                Effacer les filtres
+              </button>
+            ) : null}
           </div>
+
           {/* Barre de recherche et filtres */}
-          <div className="flex flex-row justify-between gap-4 w-full mt-6">
+          <div className="flex flex-col lg:flex-row justify-between gap-4 w-full mt-6">
             {/* Recherche */}
-            <div className="w-full">
+            <div className="w-full lg:w-1/2">
               <div className="relative">
                 <svg
                   className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
@@ -214,14 +224,15 @@ export default function Catalogue() {
                   placeholder="Ex: Paracétamol, Doliprane..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-12 pr-4 py-2 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-green-pigment focus:border-green-pigment transition-all duration-200 text-sm placeholder-gray-400"
+                  className="w-full pl-12 pr-4 py-2.5 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-green-pigment focus:border-green-pigment transition-all duration-200 text-sm placeholder-gray-400"
                 />
               </div>
             </div>
 
-            {/* Filtre générique */}
-            <div>
-              <label className="flex w-[300px] items-center gap-3 py-2 px-4 bg-gray-50 rounded-2xl border border-gray-200 hover:bg-gray-100 transition-all cursor-pointer group">
+            {/* Filtres */}
+            <div className="flex flex-wrap gap-3 lg:w-auto">
+              {/* Filtre générique */}
+              <label className="flex items-center gap-3 py-2.5 px-4 bg-gray-50 rounded-2xl border border-gray-200 hover:bg-gray-100 transition-all cursor-pointer group">
                 <input
                   type="checkbox"
                   checked={onlyGenerique}
@@ -230,6 +241,32 @@ export default function Catalogue() {
                 />
                 <span className="font-semibold text-sm text-gray-900 group-hover:text-green-pigment transition-colors">
                   Génériques uniquement
+                </span>
+              </label>
+
+              {/* Filtre hors stock */}
+              <label className="flex items-center gap-3 py-2.5 px-4 bg-gray-50 rounded-2xl border border-gray-200 hover:bg-gray-100 transition-all cursor-pointer group">
+                <input
+                  type="checkbox"
+                  checked={outOfStock}
+                  onChange={(e) => setOutOfStock(e.target.checked)}
+                  className="w-4.5 text-green-pigment bg-gray-100 border-gray-300 rounded transition-all duration-200"
+                />
+                <span className="font-semibold text-sm text-gray-900 group-hover:text-green-pigment transition-colors">
+                  Hors stock
+                </span>
+              </label>
+
+              {/* Filtre disponible */}
+              <label className="flex items-center gap-3 py-2.5 px-4 bg-gray-50 rounded-2xl border border-gray-200 hover:bg-gray-100 transition-all cursor-pointer group">
+                <input
+                  type="checkbox"
+                  checked={available}
+                  onChange={(e) => setAvailable(e.target.checked)}
+                  className="w-4.5 text-green-pigment bg-gray-100 border-gray-300 rounded transition-all duration-200"
+                />
+                <span className="font-semibold text-sm text-gray-900 group-hover:text-green-pigment transition-colors">
+                  Disponibles
                 </span>
               </label>
             </div>
@@ -293,10 +330,10 @@ export default function Catalogue() {
               </svg>
             </div>
             <h3 className="text-2xl font-bold text-gray-900 mb-4">
-              Catalogue vide
+              Aucun résultat
             </h3>
             <p className="text-xl text-gray-600 mb-8 max-w-md mx-auto">
-              Aucune référence disponible pour le moment
+              Aucune référence ne correspond à vos critères de recherche
             </p>
           </div>
         ) : (

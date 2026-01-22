@@ -191,7 +191,7 @@ export default function ReferenceDetails() {
           {/* prix */}
           <div className="flex items-baseline gap-3">
             <p className="text-2xl font-bold text-green-pigment">
-              {reference.prix.toFixed(2)} €
+              {reference.prix?.toFixed(2)} €
             </p>
           </div>
 
@@ -212,18 +212,51 @@ export default function ReferenceDetails() {
                 {reference.specialite.voieAdministration}
               </span>
             )}
-            {reference.specialite?.groupeGenerique?.libelleGroupe && (
-              <span className="px-3 py-1 rounded-full bg-dark-pastel-green/10 text-dark-pastel-green text-xs font-medium line-clamp-1">
-                {reference.specialite.groupeGenerique.libelleGroupe}
+            {reference.specialite?.typeGenerique && (
+              <span className="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-medium">
+                {reference.specialite.typeGenerique}
               </span>
             )}
           </div>
+
+          {/* Substances actives */}
+          {reference.specialite?.substances &&
+            reference.specialite.substances.length > 0 && (
+              <div className="space-y-2">
+                <p className="font-semibold text-gray-900 text-sm">
+                  Substances actives :
+                </p>
+                <div className="grid grid-cols-1 gap-2">
+                  {reference.specialite.substances.map((substance, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center gap-2 p-3 bg-gray-50 rounded-xl text-sm"
+                    >
+                      <span className="font-medium text-gray-900">
+                        {substance.denominationSubstance}
+                      </span>
+                      <span className="text-gray-600">
+                        ({substance.dosageSubstance})
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-gray-700">
             {reference.specialite?.titulaire && (
               <p title={reference.specialite.titulaire}>
                 <span className="font-semibold">Fabricant :</span>
                 <span>{reference.specialite.titulaire}</span>
+              </p>
+            )}
+            {reference.specialite?.groupeGenerique?.libelleGroupe && (
+              <p title={reference.specialite.groupeGenerique.libelleGroupe}>
+                <span className="font-semibold">Groupe générique :</span>
+                <span className="line-clamp-1">
+                  {reference.specialite.groupeGenerique.libelleGroupe}
+                </span>
               </p>
             )}
           </div>
@@ -281,8 +314,8 @@ export default function ReferenceDetails() {
               {/* bouton panier */}
               <button
                 onClick={checkPrescriptions}
-                disabled={addingToCart}
-                className="px-8 py-2 rounded-full bg-green-pigment text-white text-sm font-semibold disabled:bg-gray-400 hover:cursor-pointer hover:bg-shamrock-green active:scale-95 transition-all shadow-lg"
+                disabled={addingToCart || reference.stockPhysique === 0}
+                className="px-8 py-2 rounded-full bg-green-pigment text-white text-sm font-semibold disabled:bg-gray-400 disabled:cursor-not-allowed hover:cursor-pointer hover:bg-shamrock-green active:scale-95 transition-all shadow-lg"
               >
                 {addingToCart ? "Ajout..." : `Ajouter ${quantity} au panier`}
               </button>
@@ -291,14 +324,14 @@ export default function ReferenceDetails() {
         </div>
       </div>
 
-      {/* Modal prescriptions */}
+      {/* Modal prescriptions - INCHANGÉE */}
       {showPrescriptionsModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl max-h-[80vh] overflow-y-auto">
             <div className="flex items-start gap-3 mb-6">
               <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center flex-shrink-0 mt-0.5">
                 <svg
-                  className="w-6 h-6 text-blue-600"
+                  className="w-6 h-6 text-blue-jeans"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -329,7 +362,7 @@ export default function ReferenceDetails() {
                 >
                   <div className="w-5 h-5 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
                     <svg
-                      className="w-3 h-3 text-blue-600"
+                      className="w-3 h-3 text-blue-jeans"
                       fill="currentColor"
                       viewBox="0 0 20 20"
                     >
@@ -369,13 +402,13 @@ export default function ReferenceDetails() {
         </div>
       )}
 
-      {/* Modal succès */}
+      {/* Modal succès - adapté */}
       {showSuccessModal && (
         <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-3xl p-8 w-full max-w-sm shadow-2xl text-center">
-            <div className="w-20 h-20 mx-auto mb-6 bg-green-100 rounded-3xl flex items-center justify-center">
+            <div className="w-15 h-15 mx-auto mb-6 bg-green-100 rounded-3xl flex items-center justify-center">
               <svg
-                className="w-12 h-12 text-green-pigment"
+                className="w-8 h-8 text-green-pigment"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -388,15 +421,15 @@ export default function ReferenceDetails() {
                 />
               </svg>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-2">
+            <h3 className="text-xl font-bold text-gray-900 mb-2">
               Ajouté au panier !
             </h3>
-            <p className="text-gray-600 mb-8">
-              {quantity} x {reference.libelleReference.slice(0, 50)}...
+            <p className="text-gray-600 mb-8 text-sm">
+              {quantity} x {reference.specialite?.denomination?.slice(0, 40)}...
             </p>
             <button
               onClick={() => setShowSuccessModal(false)}
-              className="w-full px-6 py-3 bg-green-pigment text-white rounded-2xl font-semibold hover:bg-shamrock-green transition-all shadow-lg"
+              className="w-full px-6 py-3 text-sm hover:cursor-pointer bg-green-pigment text-white rounded-2xl font-semibold hover:bg-shamrock-green transition-all shadow-lg"
             >
               Continuer
             </button>

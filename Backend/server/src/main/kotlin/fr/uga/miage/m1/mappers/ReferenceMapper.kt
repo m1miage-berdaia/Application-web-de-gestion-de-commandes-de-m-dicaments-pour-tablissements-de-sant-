@@ -42,7 +42,8 @@ class ReferenceMapper {
         voieAdministration = voieAdministration,
         titulaire = titulaire,
         substances = substances.map { it.toDetailDomain() },
-        groupeGenerique = groupeGenerique?.toDetailDomain()
+        groupeGenerique = groupeGenerique?.toDetailDomain(),
+        typeGenerique = typegenerique.name
     )
 
     private fun SubstanceEntity.toDetailDomain(): SubstanceDetail = SubstanceDetail(
@@ -92,7 +93,8 @@ class ReferenceMapper {
         voieAdministration = voieAdministration,
         titulaire = titulaire,
         substances = substances.map { it.toResponse() },
-        groupeGenerique = groupeGenerique?.toResponse()
+        groupeGenerique = groupeGenerique?.toResponse(),
+        typeGenerique = typeGenerique
     )
 
     private fun SubstanceDetail.toResponse(): SubstanceResponse = SubstanceResponse(
@@ -106,6 +108,7 @@ class ReferenceMapper {
         idGroupe = idGroupe,
         libelleGroupe = libelleGroupe
     )
+
     fun PrescriptionEntity.toDomain(): Prescription = Prescription(
         condition = condition
     )

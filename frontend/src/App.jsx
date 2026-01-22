@@ -19,25 +19,38 @@ function App() {
   const location = useLocation();
 
   const hideNavbarRoutes = ["/login", "/signup"];
-  const { user, logout, loading, checkAuth} = useContext(AuthContext);
+  const { user, logout, loading, checkAuth, setUser } = useContext(AuthContext);
 
   const shouldShowNavbar = !hideNavbarRoutes.includes(location.pathname);
   return (
     <div>
-      {shouldShowNavbar && !loading && <Navbar user={user} logout={logout} loading={loading} />}
+      {shouldShowNavbar && !loading && (
+        <Navbar user={user} logout={logout} loading={loading} />
+      )}
       <Suspense fallback={<div>Loading...</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/catalogue" element={<Catalogue />} />
           <Route path="/reference/:id" element={<ReferenceDetails />} />
-          <Route path="/login" element={<Login  checkAuth={checkAuth} />} />
+          <Route path="/login" element={<Login checkAuth={checkAuth} />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/profile" element={<Profile user={user} loading={loading} />} />
-          <Route path="/etablissement" element={<Etablissement user={user} />} />
+          <Route
+            path="/profile"
+            element={
+              <Profile user={user} loading={loading} setUser={setUser} />
+            }
+          />
+          <Route
+            path="/etablissement"
+            element={<Etablissement user={user} />}
+          />
           <Route path="/panier" element={<Panier />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/commandes" element={<Commandes user={user}/>} />
-          <Route path="/commandes/:id" element={<CommandeDetails user={user} />} />
+          <Route path="/commandes" element={<Commandes user={user} />} />
+          <Route
+            path="/commandes/:id"
+            element={<CommandeDetails user={user} />}
+          />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </Suspense>

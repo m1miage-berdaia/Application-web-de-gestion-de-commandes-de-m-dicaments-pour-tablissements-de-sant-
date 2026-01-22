@@ -62,14 +62,111 @@ const ConfirmDeleteModal = ({ item, onCancel, onConfirm }) => {
   );
 };
 
+const StockValidationModal = ({
+  insufficientItems,
+  onForceValidate,
+  onValidateInStockOnly,
+  onCancel,
+  validating,
+}) => {
+  if (!insufficientItems || insufficientItems.length === 0) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-3xl p-8 w-full max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div className="flex items-start gap-3 mb-6">
+          <div className="w-12 h-12 bg-yellow-100 rounded-2xl flex items-center justify-center flex-shrink-0 mt-0.5">
+            <svg
+              className="w-6 h-6 text-yellow-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+              />
+            </svg>
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-gray-900">
+              Problème de stock
+            </h2>
+            <p className="text-gray-600 text-sm">
+              Certaines références n'ont pas assez de stock
+            </p>
+          </div>
+        </div>
+
+        <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-2xl">
+          <p className="text-sm text-yellow-800 mb-4">
+            Les articles suivants n'ont pas assez de stock physique :
+          </p>
+          <div className="space-y-3 max-h-48 overflow-y-auto">
+            {insufficientItems.map((item) => (
+              <div
+                key={item.idLigneCommande}
+                className="flex justify-between items-center p-3 bg-white rounded-xl border-l-4 border-yellow-400"
+              >
+                <div>
+                  <p className="font-medium text-gray-900 text-sm max-w-sm leading-snug line-clamp-2">
+                    {item.reference.libelleReference}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    Demande: {item.quantite} | Stock:{" "}
+                    {item.reference?.stockLogique || 0}
+                  </p>
+                </div>
+                <span className="text-sm font-semibold text-yellow-800 bg-yellow-100 px-3 py-1 rounded-full">
+                  Manque {item.quantite - (item.reference?.stockLogique || 0)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-200">
+          <button
+            onClick={onCancel}
+            disabled={validating}
+            className="flex-1 px-6 py-3 text-sm rounded-2xl border-2 border-gray-200 text-gray-700 font-semibold hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Annuler
+          </button>
+          <button
+            onClick={onValidateInStockOnly}
+            disabled={validating}
+            className="flex-1 px-6 py-3 text-sm rounded-2xl bg-blue-600 text-white font-semibold hover:bg-blue-700 active:scale-[0.98] transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {validating ? "Validation..." : "Valider seulement les disponibles"}
+          </button>
+          <button
+            onClick={onForceValidate}
+            disabled={validating}
+            className="flex-1 px-6 py-3 text-sm rounded-2xl bg-green-pigment text-white font-semibold hover:bg-shamrock-green active:scale-[0.98] transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {validating ? "Validation..." : "Valider tout de même"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export default function Panier() {
   const [panier, setPanier] = useState(null);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
   const [error, setError] = useState(null);
-  // État pour l'édition de quantité
   const [editingQuantities, setEditingQuantities] = useState({});
+
+  // États pour la validation panier
+  const [showStockModal, setShowStockModal] = useState(false);
+  const [insufficientItems, setInsufficientItems] = useState([]);
+  const [validating, setValidating] = useState(false);
 
   const fetchPanier = async () => {
     setLoading(true);
@@ -115,7 +212,6 @@ export default function Panier() {
       console.error("Erreur update:", err);
     } finally {
       setUpdating(false);
-      // Quitter le mode édition
       setEditingQuantities((prev) => ({ ...prev, [idLigneCommande]: false }));
     }
   };
@@ -151,7 +247,7 @@ export default function Panier() {
       0,
     ) || 0;
 
-  // Fonctions pour gérer l'édition de quantité
+  // Fonctions édition quantité
   const startEditing = (idLigneCommande) => {
     setEditingQuantities((prev) => ({ ...prev, [idLigneCommande]: true }));
   };
@@ -162,6 +258,97 @@ export default function Panier() {
       updateQuantite(idLigneCommande, numValue);
     }
   };
+
+  // Fonctions validation panier
+  const validatePanier = async () => {
+    setValidating(true);
+    try {
+      const response = await fetch("/api/commandes/panier/validate", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Erreur validation");
+      }
+
+      // Succès : rediriger vers la commande
+      window.location.href = `/commandes/${panier.ncommande}`;
+    } catch (err) {
+      console.error("Erreur validation:", err);
+      alert(`Erreur: ${err.message}`);
+    } finally {
+      setValidating(false);
+      setShowStockModal(false);
+    }
+  };
+
+  const checkStockAndValidate = async () => {
+    try {
+      // Identifier les refs insuffisantes
+      console.log(panier.lignes);
+      const insufficient = panier.lignes.filter(
+        (ligne) => ligne.quantite > (ligne.reference?.stockLogique || 0),
+      );
+
+      if (insufficient.length === 0) {
+        // Tout est OK, valider directement
+        await validatePanier();
+        return;
+      }
+
+      // Afficher le popup
+      setInsufficientItems(insufficient);
+      setShowStockModal(true);
+    } catch (err) {
+      console.error("Erreur vérification stock:", err);
+    }
+  };
+
+  const handleForceValidate = async () => {
+    await validatePanier();
+  };
+
+  const handleValidateInStockOnly = async () => {
+    try {
+      // Supprimer les refs insuffisantes
+      const deletePromises = insufficientItems.map((item) =>
+        fetch(`/api/lignes/${item.idLigneCommande}`, {
+          method: "DELETE",
+          credentials: "include",
+        }),
+      );
+
+      await Promise.all(deletePromises);
+
+      // Refresh panier
+      await fetchPanier();
+
+      // Valider le panier restant
+      setTimeout(async () => {
+        await validatePanier();
+      }, 500);
+    } catch (err) {
+      console.error("Erreur validation partielle:", err);
+      alert("Erreur lors de la validation partielle");
+    }
+  };
+
+  const handleCancelValidation = () => {
+    setShowStockModal(false);
+    setInsufficientItems([]);
+  };
+
+  const renderCTA = () => (
+    <button
+      onClick={checkStockAndValidate}
+      disabled={loading || updating || validating}
+      className="block text-center px-8 py-3 bg-green-pigment text-white rounded-xl font-semibold text-sm shadow-lg hover:shadow-xl hover:bg-shamrock-green transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+    >
+      {validating ? "Validation..." : "Valider la commande"}
+    </button>
+  );
 
   useEffect(() => {
     fetchPanier();
@@ -236,7 +423,7 @@ export default function Panier() {
           </div>
         ) : panier?.lignes?.length === 0 ? (
           <div className="text-center py-32 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
-            <div className="w-24 h-24 mx-auto mb-6 bg-gray-200 rounded-2xl flex items-center justify-center">
+            <div className="w-17 h-17 mx-auto mb-6 bg-gray-200 rounded-2xl flex items-center justify-center">
               <svg
                 className="w-12 h-12 text-gray-400"
                 fill="none"
@@ -251,16 +438,16 @@ export default function Panier() {
                 />
               </svg>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">
               Panier vide
             </h3>
-            <p className="text-xl text-gray-600 mb-8 max-w-md mx-auto">
+            <p className="text-sm text-gray-600 mb-8 max-w-md mx-auto">
               Ajoutez des médicaments depuis le catalogue pour commencer votre
               commande
             </p>
             <Link
               to="/catalogue"
-              className="inline-flex items-center px-8 py-4 bg-green-pigment text-white rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all hover:cursor-pointer"
+              className="inline-flex items-center px-8 py-3 text-sm bg-green-pigment text-white rounded-2xl font-bold  shadow-xl hover:shadow-2xl transition-all hover:cursor-pointer"
             >
               Parcourir le catalogue
             </Link>
@@ -332,7 +519,6 @@ export default function Panier() {
                                 −
                               </button>
 
-                              {/* Input éditable ou span */}
                               {isEditing ? (
                                 <input
                                   type="number"
@@ -445,17 +631,19 @@ export default function Panier() {
                     {totalPanier.toFixed(2)} €
                   </span>
                 </div>
-                <Link
-                  to={`/commandes/${panier.ncommande}`}
-                  className="block text-center px-8 py-3 bg-green-pigment text-white rounded-xl font-semibold text-sm shadow-lg hover:shadow-xl hover:bg-shamrock-green transition-all"
-                >
-                  Valider la commande
-                </Link>
+                {renderCTA()}
               </div>
             </div>
           </>
         )}
 
+        <StockValidationModal
+          insufficientItems={insufficientItems}
+          onForceValidate={handleForceValidate}
+          onValidateInStockOnly={handleValidateInStockOnly}
+          onCancel={handleCancelValidation}
+          validating={validating}
+        />
         <ConfirmDeleteModal
           item={itemToDelete}
           onCancel={() => setItemToDelete(null)}

@@ -7,5 +7,6 @@ data class SpecialiteDetail(
     val voieAdministration: String,
     val titulaire: String,
     val substances: Collection<SubstanceDetail>,
-    val groupeGenerique: GroupeGeneriqueDetail?
+    val groupeGenerique: GroupeGeneriqueDetail?,
+    val typeGenerique: String
 )

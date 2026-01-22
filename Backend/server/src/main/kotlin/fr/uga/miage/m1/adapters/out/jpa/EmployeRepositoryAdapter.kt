@@ -49,14 +49,17 @@ class EmployeRepositoryAdapter(
         prenom: String?,
         telephone: Int?
     ): Mono<EmployeInfo> {
-        return jpaEmployeRepository.findByEmailWithEtablissement(email)
-            .orElseThrow { EmployeNotFoundException(email) }
-            .map { entity ->
-                applyUpdates(entity, nom, prenom, telephone)
-                entity
+        return jpaEmployeRepository.updateInfoByEmail(email, nom, prenom, telephone)
+            .flatMap { updatedRows ->
+                if (updatedRows == 0) {
+                    Mono.error(EmployeNotFoundException(email))
+                } else {
+                    jpaEmployeRepository.findByEmailWithEtablissement(email)
+                }
             }
             .map { with(mapper) { it.toEmployeInfo() } }
     }
+
 
     private fun applyUpdates(
         entity: EmployeEntity,

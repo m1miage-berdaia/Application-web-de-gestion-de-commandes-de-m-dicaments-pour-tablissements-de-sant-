@@ -1,4 +1,3 @@
-import { em } from "framer-motion/client";
 import { styles } from "../styles";
 import { useState, useEffect } from "react";
 
@@ -38,8 +37,8 @@ const Profile = ({ user, loading, setUser }) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          nom: editedData.nom,
-          prenom: editedData.prenom,
+          nom: editedData.nom || null,
+          prenom: editedData.prenom || null,
           telephone: editedData.telephone
             ? parseInt(editedData.telephone)
             : null,
@@ -52,10 +51,11 @@ const Profile = ({ user, loading, setUser }) => {
       }
 
       // Refresh user data
+      console.log(response);
       const updatedUser = await response.json();
-      setUser(updatedUser); // Mise à jour via prop
+      setUser(updatedUser);
       setIsEditing(false);
-      console.log("Profil mis à jour");
+      // console.log("Profil mis à jour");
     } catch (error) {
       console.error("Erreur update:", error);
       alert(`Erreur lors de la mise à jour: ${error.message}`);

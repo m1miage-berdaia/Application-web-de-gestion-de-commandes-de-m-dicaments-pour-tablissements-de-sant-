@@ -40,7 +40,8 @@ class CommandeMapper {
         livrable = livrable,
         referenceCip = reference.cip,
         referenceLibelle = reference.libelleReference,
-        referencePrix = reference.prix
+        referencePrix = reference.prix,
+        referenceStockLogique = reference.stockLogique
     )
 
     fun CommandeEntity.toWithEmployeDomain(): CommandeWithEmploye = CommandeWithEmploye(
@@ -87,7 +88,8 @@ class CommandeMapper {
         reference = ReferenceInLigneResponse(
             cip = referenceCip,
             libelleReference = referenceLibelle,
-            prix = referencePrix
+            prix = referencePrix,
+            stockLogique = referenceStockLogique
         )
     )
 
@@ -127,6 +129,7 @@ class CommandeMapper {
             )
         }
     )
+
     fun ValidatePanierResult.toValidatePanierResponse(): ValidatePanierResponse {
         val complete = lignesValidees.count { it.statut == LigneValidationStatus.COMPLETE }
         val partial = lignesValidees.count { it.statut == LigneValidationStatus.PARTIAL }
