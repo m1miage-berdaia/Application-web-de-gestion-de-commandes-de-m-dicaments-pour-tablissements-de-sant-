@@ -51,18 +51,13 @@ class ReferenceController(
         available: Boolean,
         page: Int,
         size: Int
-    ): Mono<ResponseEntity<List<ReferenceResponse>>> {
-        return referenceUseCases.searchReferences(
+    ): Mono<ResponseEntity<PageResponse<ReferenceResponse>>> =
+        referenceUseCases.searchReferences(
             query = query.orEmpty(),
             page = page,
             size = size,
             isGeneric = isGeneric,
             outOfStock = outOfStock,
             available = available
-        ).mapToOkResponse { pageResult ->
-            pageResult.content.map {
-                with(referenceMapper) { it.toResponse() }
-            }
-        }
-    }
+        ).mapToOkResponse { with(referenceMapper) { it.toPageResponse() } }
 }

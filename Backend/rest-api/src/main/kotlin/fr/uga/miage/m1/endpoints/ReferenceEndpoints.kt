@@ -70,19 +70,14 @@ interface ReferenceEndpoints {
         @PathVariable cip: Long
     ): Mono<ResponseEntity<List<PrescriptionResponse>>>
 
+    @Operation(summary = "Recherche avec filtres")
     @GetMapping("/search")
     fun search(
-        @Parameter(description = "Texte de recherche")
-        @RequestParam(required = false) query: String?,
-        @Parameter(description = "Filtrer uniquement les génériques")
+        @RequestParam(name = "q", required = false) query: String?,
         @RequestParam(defaultValue = "false") isGeneric: Boolean,
-        @Parameter(description = "Filtrer uniquement hors stock")
         @RequestParam(defaultValue = "false") outOfStock: Boolean,
-        @Parameter(description = "Filtrer uniquement disponibles")
         @RequestParam(defaultValue = "false") available: Boolean,
-        @Parameter(description = "Numéro de page")
         @RequestParam(defaultValue = "0") page: Int,
-        @Parameter(description = "Taille de la page")
-        @RequestParam(defaultValue = "20") size: Int
-    ): Mono<ResponseEntity<List<ReferenceResponse>>>
+        @RequestParam(defaultValue = "15") size: Int
+    ): Mono<ResponseEntity<PageResponse<ReferenceResponse>>>
 }

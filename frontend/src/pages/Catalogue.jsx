@@ -24,7 +24,7 @@ export default function Catalogue() {
   }, [searchTerm, onlyGenerique, outOfStock, available]);
 
   const fetchReferences = useCallback(
-    async (page = 0, forceRefresh = false) => {
+    async (page = 0) => {
       setLoading(true);
       setError(null);
 
@@ -40,11 +40,12 @@ export default function Catalogue() {
 
         const hasFilters =
           searchTerm || onlyGenerique || outOfStock || available;
+
         const endpoint = hasFilters
           ? `/api/references/search?${params}`
           : `/api/references?${params}`;
 
-        console.log("🔍 Appel API:", endpoint);
+        console.log("🔍 API:", endpoint);
 
         const response = await fetch(endpoint, {
           credentials: "include",
@@ -58,28 +59,10 @@ export default function Catalogue() {
 
         const data = await response.json();
 
-        // Détection intelligente du format
-        let content, totalElements, totalPages;
-
-        if (Array.isArray(data)) {
-          // /search retourne tableau direct
-          content = data;
-          totalElements = data.length * 10; // Estimation (à ajuster)
-          totalPages = Math.ceil(totalElements / ITEMS_PER_PAGE);
-          console.log("📦 ARRAY - /search:", content.length, "éléments");
-        } else {
-          // /references retourne objet paginé
-          content = data.content || data.results || data.data || [];
-          totalElements =
-            data.totalElements || data.totalCount || content.length;
-          totalPages =
-            data.totalPages || Math.ceil(totalElements / ITEMS_PER_PAGE);
-          console.log("📦 OBJET - /references:", content.length, "éléments");
-        }
-
-        setReferences(content);
-        setTotalPages(totalPages);
-        setTotalElements(totalElements);
+        // ✅ FORMAT UNIQUE : PageResponse
+        setReferences(data.content || []);
+        setTotalElements(data.totalElements || 0);
+        setTotalPages(data.totalPages || 0);
       } catch (err) {
         console.error("❌ Erreur:", err);
         setError(err.message);
