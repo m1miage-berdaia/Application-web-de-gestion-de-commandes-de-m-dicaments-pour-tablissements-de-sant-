@@ -113,11 +113,5 @@ class ReferenceMapper {
     fun Prescription.toResponse(): PrescriptionResponse = PrescriptionResponse(
         condition = condition
     )
-    fun Reference.toSearchResponse(): ReferenceSearchResponse =
-        ReferenceSearchResponse(
-            cip = cip,
-            libelleReference = libelleReference,
-            denomination = denomination,
-            prix = prix
-        )
+
 }

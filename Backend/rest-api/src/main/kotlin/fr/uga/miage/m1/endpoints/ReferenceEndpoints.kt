@@ -4,7 +4,6 @@ import fr.uga.miage.m1.responses.PageResponse
 import fr.uga.miage.m1.responses.PrescriptionResponse
 import fr.uga.miage.m1.responses.ReferenceDetailResponse
 import fr.uga.miage.m1.responses.ReferenceResponse
-import fr.uga.miage.m1.responses.ReferenceSearchResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.responses.ApiResponse
@@ -85,5 +84,5 @@ interface ReferenceEndpoints {
         @RequestParam(defaultValue = "0") page: Int,
         @Parameter(description = "Taille de la page")
         @RequestParam(defaultValue = "20") size: Int
-    ): Mono<ResponseEntity<List<ReferenceSearchResponse>>>
+    ): Mono<ResponseEntity<List<ReferenceResponse>>>
 }
