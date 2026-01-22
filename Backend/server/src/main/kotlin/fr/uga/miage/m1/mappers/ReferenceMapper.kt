@@ -10,6 +10,9 @@ import org.springframework.data.domain.Page
 import org.springframework.stereotype.Component
 import fr.uga.miage.m1.domain.models.Prescription
 import fr.uga.miage.m1.models.PrescriptionEntity
+
+
+
 @Component
 class ReferenceMapper {
 
@@ -17,6 +20,7 @@ class ReferenceMapper {
         cip = cip,
         libelleReference = libelleReference,
         prix = prix,
+        denomination = specialite.description ?: "",
         stockPhysique = stockPhysique,
         stockLogique = stockLogique,
         specialiteCis = specialite.cis
@@ -59,7 +63,8 @@ class ReferenceMapper {
         prix = prix,
         stockPhysique = stockPhysique,
         stockLogique = stockLogique,
-        specialiteCis = specialiteCis
+        specialiteCis = specialiteCis,
+        denomination = denomination
     )
 
     fun Page<Reference>.toPageResponse(): PageResponse<ReferenceResponse> = PageResponse(
@@ -108,4 +113,5 @@ class ReferenceMapper {
     fun Prescription.toResponse(): PrescriptionResponse = PrescriptionResponse(
         condition = condition
     )
+
 }

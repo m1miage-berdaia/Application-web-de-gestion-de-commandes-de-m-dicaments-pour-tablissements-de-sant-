@@ -1,5 +1,6 @@
 package fr.uga.miage.m1.endpoints
 
+import fr.uga.miage.m1.request.UpdateEmployeRequest
 import fr.uga.miage.m1.responses.EmployeInfoResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponse
@@ -13,6 +14,9 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import reactor.core.publisher.Mono
+import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.RequestBody
+import jakarta.validation.Valid
 
 @Tag(
     name = "Employés",
@@ -37,4 +41,11 @@ interface EmployeEndpoints {
     fun getMyInfo(
         @AuthenticationPrincipal userDetails: UserDetails
     ): Mono<ResponseEntity<EmployeInfoResponse>>
+
+    @PatchMapping("/me")
+    fun updateMyInfo(
+        @AuthenticationPrincipal userDetails: UserDetails,
+        @Valid @RequestBody request: UpdateEmployeRequest
+    ): Mono<ResponseEntity<EmployeInfoResponse>>
+
 }

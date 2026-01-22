@@ -84,5 +84,16 @@ interface JpaLigneCommandeRepository : ReactiveJpaRepository<LigneCommandeEntity
         @Param("quantite") quantite: Int,
         @Param("prixAchat") prixAchat: Double
     ): Mono<Int>
+    @Modifying
+    @Query("""
+    UPDATE LigneCommandeEntity l
+    SET l.livrable = :livrable
+    WHERE l.idLigneCommande = :ligneId
+""")
+    fun updateLivrable(
+        @Param("ligneId") ligneId: Long,
+        @Param("livrable") livrable: Int
+    ): Mono<Int>
+
 
 }

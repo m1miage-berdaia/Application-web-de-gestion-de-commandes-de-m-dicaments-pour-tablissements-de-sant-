@@ -14,13 +14,13 @@ data class EmployeEntity(
     )
     var idEmploye: Long? = null,
 
-    val nomEmploye: String,
-    val prenomEmploye: String,
+    var nomEmploye: String,
+    var prenomEmploye: String,
 
     @Column(unique = true, nullable = false)
     val email: String,
 
-    val telephone: Int,
+    var telephone: Int,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "N_SIRET", nullable = false)

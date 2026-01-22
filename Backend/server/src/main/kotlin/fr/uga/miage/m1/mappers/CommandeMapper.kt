@@ -1,11 +1,17 @@
 package fr.uga.miage.m1.mappers
 
+import fr.uga.miage.m1.common.Constants
 import fr.uga.miage.m1.domain.models.*
 import fr.uga.miage.m1.models.CommandeEntity
 import fr.uga.miage.m1.models.LigneCommandeEntity
 import fr.uga.miage.m1.responses.*
 import org.springframework.data.domain.Page
 import org.springframework.stereotype.Component
+import fr.uga.miage.m1.domain.models.LigneValidationStatus
+import fr.uga.miage.m1.domain.models.ValidatePanierResult
+import fr.uga.miage.m1.responses.LigneValideeInfo
+import fr.uga.miage.m1.responses.ValidatePanierResponse
+
 
 @Component
 class CommandeMapper {
@@ -97,27 +103,55 @@ class CommandeMapper {
         )
     )
 
-    fun Page<CommandeWithEmploye>.toPageWithEmployeResponse(): PageResponse<CommandeWithEmployeResponse> = PageResponse(
-        content = content.map { it.toResponse() },
-        pageNumber = number,
-        pageSize = size,
-        totalElements = totalElements,
-        totalPages = totalPages,
-        last = isLast
-    )
+    fun Page<CommandeWithEmploye>.toPageWithEmployeResponse(): PageResponse<CommandeWithEmployeResponse> =
+        PageResponse(
+            content = content.map { it.toResponse() },
+            pageNumber = number,
+            pageSize = size,
+            totalElements = totalElements,
+            totalPages = totalPages,
+            last = isLast
+        )
+
     fun FillPanierResult.toResponse(): FillPanierFromTypeResponse = FillPanierFromTypeResponse(
-        message = "Panier rempli avec succès depuis le type '${commandeTypeNom}'",
+        message = Constants.Messages.CART_FILLED_FROM_TYPE.format(commandeTypeNom),
         nPanier = nPanier,
         commandeTypeId = commandeTypeId,
         commandeTypeNom = commandeTypeNom,
-        lignesCopiees = lignesCopiees.map {
+        lignesCopiees = lignesCopiees.map { copiedLine ->
             LigneCopiedInfo(
-                cip = it.cip,
-                nomReference = it.nomReference,
-                quantite = it.quantite,
-                action = it.action
+                cip = copiedLine.cip,
+                nomReference = copiedLine.nomReference,
+                quantite = copiedLine.quantite,
+                action = copiedLine.action
             )
         }
     )
+    fun ValidatePanierResult.toValidatePanierResponse(): ValidatePanierResponse {
+        val complete = lignesValidees.count { it.statut == LigneValidationStatus.COMPLETE }
+        val partial = lignesValidees.count { it.statut == LigneValidationStatus.PARTIAL }
+
+        return ValidatePanierResponse(
+            message = if (warnings.isEmpty()) "Panier validé avec succès"
+            else "Panier validé avec limitations de stock",
+            nCommande = nCommande,
+            etat = etat,
+            dateLivraison = dateLivraison.toString(),
+            lignesValidees = lignesValidees.map { ligne ->
+                LigneValideeInfo(
+                    idLigneCommande = ligne.idLigneCommande,
+                    cip = ligne.cip,
+                    libelle = ligne.libelle,
+                    quantiteCommandee = ligne.quantiteCommandee,
+                    quantiteLivrable = ligne.quantiteLivrable,
+                    statut = ligne.statut.name
+                )
+            },
+            totalLignes = lignesValidees.size,
+            lignesCompletementLivrables = complete,
+            lignesPartiellementLivrables = partial,
+            warnings = warnings
+        )
+    }
 
 }

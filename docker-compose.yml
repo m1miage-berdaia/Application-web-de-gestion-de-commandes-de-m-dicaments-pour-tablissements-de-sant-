@@ -1,0 +1,26 @@
+services:
+  backend:
+    build:
+      context: .  # Contexte à la racine du projet
+      dockerfile: Backend/Dockerfile
+    container_name: pigromed-backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_APPLICATION_NAME: PI-GROMED
+      SERVER_PORT: 8080
+      DATABASE_USERNAME: berdaia
+      DATABASE_PASSWORD: 578e397775
+      SPRING_JPA_PROPERTIES_JAKARTA_PERSISTENCE_JDBC_URL: jdbc:oracle:thin:@im2ag-oracle.univ-grenoble-alpes.fr:1521/m1miage
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: pigromed-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped

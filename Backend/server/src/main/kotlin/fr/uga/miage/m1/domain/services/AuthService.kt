@@ -1,4 +1,4 @@
-package fr.uga.miage.m1.usecases
+package fr.uga.miage.m1.domain.services
 
 import fr.uga.miage.m1.config.JwtUtil
 import fr.uga.miage.m1.domain.models.Employe

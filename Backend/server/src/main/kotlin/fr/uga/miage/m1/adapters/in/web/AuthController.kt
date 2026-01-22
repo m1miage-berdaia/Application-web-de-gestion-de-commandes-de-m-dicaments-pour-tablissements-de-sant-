@@ -1,5 +1,6 @@
 package fr.uga.miage.m1.adapters.`in`.web
 
+import fr.uga.miage.m1.common.Constants
 import fr.uga.miage.m1.domain.ports.`in`.AuthUseCases
 import fr.uga.miage.m1.endpoints.AuthEndpoints
 import fr.uga.miage.m1.mappers.EmployeMapper
@@ -15,58 +16,49 @@ import org.springframework.http.ResponseCookie
 import java.time.Duration
 import org.springframework.http.HttpStatus
 
-
-
 @RestController
 class AuthController(
     private val authUseCases: AuthUseCases,
     private val employeMapper: EmployeMapper
 ) : AuthEndpoints {
 
-    override fun register(req: RegisterRequest): Mono<ResponseEntity<RegisterResponse>> {
-        return with(employeMapper) { req.toDomain() }
+    override fun register(request: RegisterRequest): Mono<ResponseEntity<RegisterResponse>> {
+        return with(employeMapper) { request.toDomain() }
             .let { authUseCases.register(it) }
             .map { employe -> RegisterResponse(employe.id!!, employe.email) }
-            .map { response -> ResponseEntity.status(201).body(response) }
+            .map { ResponseEntity.status(HttpStatus.CREATED).body(it) }
     }
 
-    override fun login(req: LoginRequest): Mono<ResponseEntity<AuthResponse>> {
-        return authUseCases.login(req.email, req.password)
+    override fun login(request: LoginRequest): Mono<ResponseEntity<AuthResponse>> {
+        return authUseCases.login(request.email, request.password)
             .map { token ->
+                val cookie = createAuthCookie(token, Constants.Auth.VALIDITY_DAYS)
                 val response = AuthResponse(token)
 
-                val cookie = ResponseCookie.from("AUTH_TOKEN", token)
-                    .maxAge(Duration.ofDays(30))
-                    .httpOnly(true)
-                    .secure(false)
-                    .path("/")
-                    .sameSite("lax")
-                    .build()
-
-                ResponseEntity.status(HttpStatus.OK)
+                ResponseEntity.ok()
                     .header(HttpHeaders.SET_COOKIE, cookie.toString())
                     .body(response)
             }
     }
 
     override fun logout(): Mono<ResponseEntity<AuthResponse>> {
-        val cookie = ResponseCookie.from("AUTH_TOKEN", "")
-            .maxAge(0)
-            .httpOnly(true)
-            .secure(false)
-            .path("/")
-            .sameSite("lax")
-            .build()
-
-        val response = AuthResponse("Déconnexion réussie")
+        val expiredCookie = createAuthCookie("", maxAgeDays = 0)
+        val response = AuthResponse(Constants.Messages.LOGOUT_SUCCESS)
 
         return Mono.just(
-            ResponseEntity.status(HttpStatus.OK)
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+            ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, expiredCookie.toString())
                 .body(response)
         )
     }
 
-
-
+    private fun createAuthCookie(value: String, maxAgeDays: Long): ResponseCookie {
+        return ResponseCookie.from(Constants.Auth.COOKIE_NAME, value)
+            .maxAge(Duration.ofDays(maxAgeDays))
+            .httpOnly(true)
+            .secure(false)
+            .path(Constants.Auth.COOKIE_PATH)
+            .sameSite(Constants.Auth.COOKIE_SAME_SITE)
+            .build()
+    }
 }

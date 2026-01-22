@@ -6,5 +6,6 @@ data class ReferenceResponse(
     val prix: Double,
     val stockPhysique: Int,
     val stockLogique: Int,
-    val specialiteCis: Long
+    val specialiteCis: Long,
+    val denomination: String
 )

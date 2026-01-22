@@ -109,5 +109,25 @@ interface JpaCommandeRepository : ReactiveJpaRepository<CommandeEntity, Long> {
     AND c.etat = fr.uga.miage.m1.models.enums.EtatCommande.PANIER
 """)
     fun findPanierDetailByEmployeEmail(@Param("email") email: String): Mono<CommandeEntity>
+    @Modifying
+    @Query("""
+    UPDATE CommandeEntity c
+    SET c.etat = :etat
+    WHERE c.nCommande = :commandeId
+""")
+    fun updateEtat(
+        @Param("commandeId") commandeId: Long,
+        @Param("etat") etat: fr.uga.miage.m1.models.enums.EtatCommande
+    ): Mono<Int>
+
+    @Query("""
+    SELECT c FROM CommandeEntity c
+    LEFT JOIN FETCH c.lignes l
+    LEFT JOIN FETCH l.reference r
+    WHERE c.employe.email = :email
+    AND c.etat = fr.uga.miage.m1.models.enums.EtatCommande.PANIER
+""")
+    fun findPanierWithLignesAndReferences(@Param("email") email: String): Mono<CommandeEntity>
+
 
 }

@@ -1,16 +1,12 @@
 package fr.uga.miage.m1.adapters.`in`.web
 
+import fr.uga.miage.m1.common.Constants
 import fr.uga.miage.m1.domain.ports.`in`.CommandeUseCases
-import fr.uga.miage.m1.responses.FillPanierFromTypeResponse
 import fr.uga.miage.m1.endpoints.CommandeEndpoints
 import fr.uga.miage.m1.mappers.CommandeMapper
 import fr.uga.miage.m1.request.AddToCartRequest
 import fr.uga.miage.m1.request.SetCommandeTypeRequest
-import fr.uga.miage.m1.responses.AddToCartResponse
-import fr.uga.miage.m1.responses.CommandeDetailResponse
-import fr.uga.miage.m1.responses.CommandeResponse
-import fr.uga.miage.m1.responses.PageResponse
-import fr.uga.miage.m1.responses.SetCommandeTypeResponse
+import fr.uga.miage.m1.responses.*
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.RestController
@@ -30,7 +26,7 @@ class CommandeController(
     ): Mono<ResponseEntity<PageResponse<CommandeResponse>>> {
         return commandeUseCases.getCommandesByEmployeEmail(userDetails.username, page, size, typeOnly)
             .map { commandePage -> with(commandeMapper) { commandePage.toPageResponse() } }
-            .map { pageResponse -> ResponseEntity.ok(pageResponse) }
+            .map { ResponseEntity.ok(it) }
     }
 
     override fun getCommandeById(
@@ -38,8 +34,8 @@ class CommandeController(
         id: Long
     ): Mono<ResponseEntity<CommandeDetailResponse>> {
         return commandeUseCases.getCommandeDetailById(id, userDetails.username)
-            .map { detail -> with(commandeMapper) { detail.toDetailResponse() } }
-            .map { response -> ResponseEntity.ok(response) }
+            .map { with(commandeMapper) { it.toDetailResponse() } }
+            .map { ResponseEntity.ok(it) }
             .defaultIfEmpty(ResponseEntity.notFound().build())
     }
 
@@ -48,14 +44,14 @@ class CommandeController(
         request: AddToCartRequest
     ): Mono<ResponseEntity<AddToCartResponse>> {
         return commandeUseCases.addToCart(userDetails.username, request.cip, request.quantite)
-            .map { result ->
+            .map { (commandeId, lineId) ->
                 AddToCartResponse(
-                    message = "Produit ajouté au panier",
-                    nCommande = result.first,
-                    idLigneCommande = result.second
+                    message = Constants.Messages.PRODUCT_ADDED_TO_CART,
+                    nCommande = commandeId,
+                    idLigneCommande = lineId
                 )
             }
-            .map { response -> ResponseEntity.ok(response) }
+            .map { ResponseEntity.ok(it) }
     }
 
     override fun setCommandeType(
@@ -66,27 +62,37 @@ class CommandeController(
         return commandeUseCases.setCommandeType(id, userDetails.username, request.nomType)
             .map {
                 SetCommandeTypeResponse(
-                    message = "Commande convertie en type avec succès",
+                    message = Constants.Messages.COMMAND_CONVERTED_TO_TYPE,
                     nCommande = id,
                     nomType = request.nomType
                 )
             }
-            .map { response -> ResponseEntity.ok(response) }
+            .map { ResponseEntity.ok(it) }
     }
+
     override fun getMyPanier(userDetails: UserDetails): Mono<ResponseEntity<CommandeDetailResponse>> {
         return commandeUseCases.getPanierByEmployeEmail(userDetails.username)
-            .map { detail -> with(commandeMapper) { detail.toDetailResponse() } }
-            .map { response -> ResponseEntity.ok(response) }
+            .map { with(commandeMapper) { it.toDetailResponse() } }
+            .map { ResponseEntity.ok(it) }
             .defaultIfEmpty(ResponseEntity.notFound().build())
     }
+
     override fun fillPanierFromType(
         userDetails: UserDetails,
         commandeTypeId: Long
     ): Mono<ResponseEntity<FillPanierFromTypeResponse>> {
         return commandeUseCases.fillPanierFromCommandeType(userDetails.username, commandeTypeId)
-            .map { result -> with(commandeMapper) { result.toResponse() } }
+            .map { with(commandeMapper) { it.toResponse() } }
+            .map { ResponseEntity.ok(it) }
+    }
+    override fun validatePanier(userDetails: UserDetails): Mono<ResponseEntity<ValidatePanierResponse>> {
+        return commandeUseCases.validatePanier(userDetails.username)
+            .map { result ->
+                with(commandeMapper) {
+                    result.toValidatePanierResponse()
+                }
+            }
             .map { response -> ResponseEntity.ok(response) }
     }
-
 
 }
