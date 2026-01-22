@@ -153,14 +153,6 @@ export default function ReferenceDetails() {
                 <span>{reference.specialite.titulaire}</span>
               </p>
             )}
-            {/* <p>
-              <span className="font-semibold">Stock physique :</span>{" "}
-              {reference.stockPhysique}
-            </p>
-            <p>
-              <span className="font-semibold">Stock logique :</span>{" "}
-              {reference.stockLogique}
-            </p> */}
           </div>
 
           {/* actions */}
