@@ -16,6 +16,8 @@ import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Component
 import reactor.core.publisher.Mono
+import java.math.BigDecimal
+
 
 @Component
 class ReferenceRepositoryAdapter(
@@ -84,7 +86,19 @@ class ReferenceRepositoryAdapter(
         )
 
         return contentMono.zipWith(countMono)
-            .map { (content, total) -> PageImpl(content, pageable, total) }
+            .map { tuple ->
+                val content = tuple.t1
+                val totalFromDb = tuple.t2
+
+                val count = when (totalFromDb) {
+                    is BigDecimal -> totalFromDb.toLong()
+                    is Long -> totalFromDb
+                    is Int -> totalFromDb.toLong()
+                    else -> 0L
+                }
+
+                PageImpl(content, pageable, count)
+            }
     }
     override fun decreaseStockLogique(cip: Long, quantite: Int): Mono<Int> {
         return jpaReferenceRepository.decreaseStockLogique(cip, quantite)
