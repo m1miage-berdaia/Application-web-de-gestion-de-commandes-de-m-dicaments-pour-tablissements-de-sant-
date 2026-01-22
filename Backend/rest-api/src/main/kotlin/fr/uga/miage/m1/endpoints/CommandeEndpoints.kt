@@ -8,6 +8,7 @@ import fr.uga.miage.m1.responses.CommandeResponse
 import fr.uga.miage.m1.responses.FillPanierFromTypeResponse
 import fr.uga.miage.m1.responses.PageResponse
 import fr.uga.miage.m1.responses.SetCommandeTypeResponse
+import fr.uga.miage.m1.responses.ValidatePanierResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.responses.ApiResponse
@@ -180,5 +181,32 @@ interface CommandeEndpoints {
         @Parameter(description = "ID du type de commande (template)")
         @PathVariable commandeTypeId: Long
     ): Mono<ResponseEntity<FillPanierFromTypeResponse>>
+    @Operation(
+        summary = "Valider mon panier",
+        description = """
+        Valide le panier actif de l'employé et le transforme en commande EN_COURS.
+        
+        Actions effectuées :
+        - Change l'état du panier : PANIER → EN_COURS
+        - Réserve le stock logique pour chaque produit (atomic)
+        - Calcule la quantité livrable en fonction du stock physique
+        - Crée une livraison prévue pour dans 7 jours
+        - Tout en une seule transaction (rollback si erreur)
+    """,
+        security = [SecurityRequirement(name = "bearerAuth")]
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Panier validé avec succès."),
+            ApiResponse(responseCode = "404", description = "Aucun panier actif trouvé."),
+            ApiResponse(responseCode = "400", description = "Le panier est vide."),
+            ApiResponse(responseCode = "401", description = "Non authentifié.")
+        ]
+    )
+    @PostMapping("/panier/validate")
+    fun validatePanier(
+        @AuthenticationPrincipal userDetails: UserDetails
+    ): Mono<ResponseEntity<ValidatePanierResponse>>
+
 
 }

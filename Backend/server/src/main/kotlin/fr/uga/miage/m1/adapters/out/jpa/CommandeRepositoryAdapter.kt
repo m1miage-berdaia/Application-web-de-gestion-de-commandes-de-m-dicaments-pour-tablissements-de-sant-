@@ -11,10 +11,12 @@ import fr.uga.miage.m1.domain.ports.out.CommandeRepositoryPort
 import fr.uga.miage.m1.exeptions.rest.EmployeNotFoundException
 import fr.uga.miage.m1.mappers.CommandeMapper
 import fr.uga.miage.m1.models.CommandeEntity
-import fr.uga.miage.m1.models.enums.EtatCommande
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Component
+import fr.uga.miage.m1.domain.models.CommandeWithLignesAndReferences
+import fr.uga.miage.m1.domain.models.LigneWithReference
+import fr.uga.miage.m1.models.enums.EtatCommande
 import reactor.core.publisher.Mono
 import java.time.LocalDate
 
@@ -92,4 +94,32 @@ class CommandeRepositoryAdapter(
                     }
             }
     }
+    override fun updateCommandeEtat(commandeId: Long, etat: String): Mono<Unit> {
+        val etatEnum = EtatCommande.valueOf(etat)
+        return jpaCommandeRepository.updateEtat(commandeId, etatEnum)
+            .flatMap { rowsAffected ->
+                if (rowsAffected > 0) Mono.just(Unit)
+                else Mono.empty()
+            }
+    }
+
+    override fun findPanierWithLignesAndReferences(employeEmail: String): Mono<CommandeWithLignesAndReferences> {
+        return jpaCommandeRepository.findPanierWithLignesAndReferences(employeEmail)
+            .map { commandeEntity ->
+                CommandeWithLignesAndReferences(
+                    nCommande = commandeEntity.nCommande,
+                    lignes = commandeEntity.lignes.map { ligne ->
+                        LigneWithReference(
+                            idLigneCommande = ligne.idLigneCommande,
+                            quantite = ligne.quantite,
+                            prixDAchat = ligne.prixDAchat,
+                            referenceCip = ligne.reference.cip,
+                            referenceLibelle = ligne.reference.libelleReference,
+                            referenceStockPhysique = ligne.reference.stockPhysique
+                        )
+                    }
+                )
+            }
+    }
+
 }

@@ -10,4 +10,6 @@ interface LigneCommandeRepositoryPort {
     fun updateLigneQuantiteByIdAndEmployeEmail(ligneId: Long, employeEmail: String, quantite: Int): Mono<Unit>
     fun deleteLigneByIdAndEmployeEmail(ligneId: Long, employeEmail: String): Mono<Unit>
     fun upsertLigneCommande(commandeId: Long, cip: Long, quantite: Int, prixAchat: Double): Mono<String>
+    fun updateLivrableByLigneId(ligneId: Long, livrable: Int): Mono<Unit>
+
 }

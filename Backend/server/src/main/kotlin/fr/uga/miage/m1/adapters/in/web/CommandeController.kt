@@ -85,4 +85,14 @@ class CommandeController(
             .map { with(commandeMapper) { it.toResponse() } }
             .map { ResponseEntity.ok(it) }
     }
+    override fun validatePanier(userDetails: UserDetails): Mono<ResponseEntity<ValidatePanierResponse>> {
+        return commandeUseCases.validatePanier(userDetails.username)
+            .map { result ->
+                with(commandeMapper) {
+                    result.toValidatePanierResponse()
+                }
+            }
+            .map { response -> ResponseEntity.ok(response) }
+    }
+
 }

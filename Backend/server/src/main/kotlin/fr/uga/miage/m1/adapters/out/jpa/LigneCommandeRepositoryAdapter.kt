@@ -101,4 +101,12 @@ class LigneCommandeRepositoryAdapter(
                     }
             }
     }
+    override fun updateLivrableByLigneId(ligneId: Long, livrable: Int): Mono<Unit> {
+        return jpaLigneCommandeRepository.updateLivrable(ligneId, livrable)
+            .flatMap { rowsAffected ->
+                if (rowsAffected > 0) Mono.just(Unit)
+                else Mono.empty()
+            }
+    }
+
 }

@@ -3,6 +3,7 @@ package fr.uga.miage.m1.adapters.out.jpa
 import com.htech.data.jpa.reactive.repository.ReactiveJpaRepository
 import fr.uga.miage.m1.models.PrescriptionEntity
 import fr.uga.miage.m1.models.ReferenceEntity
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 import reactor.core.publisher.Flux
@@ -107,4 +108,16 @@ interface JpaReferenceRepository : ReactiveJpaRepository<ReferenceEntity, Long> 
         @Param("outOfStock") outOfStock: Int,
         @Param("available") available: Int
     ): Mono<Long>
+    @Modifying
+    @Query(value = """
+    UPDATE BERDAIA.reference_entity
+    SET stock_logique = stock_logique - :quantite
+    WHERE cip = :cip
+    AND stock_logique >= :quantite
+""", nativeQuery = true)
+    fun decreaseStockLogique(
+        @Param("cip") cip: Long,
+        @Param("quantite") quantite: Int
+    ): Mono<Int>
+
 }

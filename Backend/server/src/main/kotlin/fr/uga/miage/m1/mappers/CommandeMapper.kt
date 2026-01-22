@@ -7,6 +7,11 @@ import fr.uga.miage.m1.models.LigneCommandeEntity
 import fr.uga.miage.m1.responses.*
 import org.springframework.data.domain.Page
 import org.springframework.stereotype.Component
+import fr.uga.miage.m1.domain.models.LigneValidationStatus
+import fr.uga.miage.m1.domain.models.ValidatePanierResult
+import fr.uga.miage.m1.responses.LigneValideeInfo
+import fr.uga.miage.m1.responses.ValidatePanierResponse
+
 
 @Component
 class CommandeMapper {
@@ -122,4 +127,31 @@ class CommandeMapper {
             )
         }
     )
+    fun ValidatePanierResult.toValidatePanierResponse(): ValidatePanierResponse {
+        val complete = lignesValidees.count { it.statut == LigneValidationStatus.COMPLETE }
+        val partial = lignesValidees.count { it.statut == LigneValidationStatus.PARTIAL }
+
+        return ValidatePanierResponse(
+            message = if (warnings.isEmpty()) "Panier validé avec succès"
+            else "Panier validé avec limitations de stock",
+            nCommande = nCommande,
+            etat = etat,
+            dateLivraison = dateLivraison.toString(),
+            lignesValidees = lignesValidees.map { ligne ->
+                LigneValideeInfo(
+                    idLigneCommande = ligne.idLigneCommande,
+                    cip = ligne.cip,
+                    libelle = ligne.libelle,
+                    quantiteCommandee = ligne.quantiteCommandee,
+                    quantiteLivrable = ligne.quantiteLivrable,
+                    statut = ligne.statut.name
+                )
+            },
+            totalLignes = lignesValidees.size,
+            lignesCompletementLivrables = complete,
+            lignesPartiellementLivrables = partial,
+            warnings = warnings
+        )
+    }
+
 }

@@ -86,4 +86,8 @@ class ReferenceRepositoryAdapter(
         return contentMono.zipWith(countMono)
             .map { (content, total) -> PageImpl(content, pageable, total) }
     }
+    override fun decreaseStockLogique(cip: Long, quantite: Int): Mono<Int> {
+        return jpaReferenceRepository.decreaseStockLogique(cip, quantite)
+    }
+
 }

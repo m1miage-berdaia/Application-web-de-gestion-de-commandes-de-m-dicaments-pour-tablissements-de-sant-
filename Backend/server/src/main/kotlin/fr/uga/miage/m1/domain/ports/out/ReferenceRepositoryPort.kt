@@ -24,4 +24,6 @@ interface ReferenceRepositoryPort {
         available: Boolean,
         pageable: Pageable
     ): Mono<Page<Reference>>
+    fun decreaseStockLogique(cip: Long, quantite: Int): Mono<Int>
+
 }
