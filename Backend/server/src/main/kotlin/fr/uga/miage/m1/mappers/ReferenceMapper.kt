@@ -63,7 +63,8 @@ class ReferenceMapper {
         prix = prix,
         stockPhysique = stockPhysique,
         stockLogique = stockLogique,
-        specialiteCis = specialiteCis
+        specialiteCis = specialiteCis,
+        denomination = denomination
     )
 
     fun Page<Reference>.toPageResponse(): PageResponse<ReferenceResponse> = PageResponse(
