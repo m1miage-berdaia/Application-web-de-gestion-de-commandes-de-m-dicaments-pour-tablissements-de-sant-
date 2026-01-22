@@ -314,6 +314,7 @@ export default function Catalogue() {
                       <Reference
                         nom={ref.libelleReference}
                         prix={ref.prix}
+                        denomination={ref.denomination}
                         stockPhysique={ref.stockPhysique}
                         stockLogique={ref.stockLogique}
                       />

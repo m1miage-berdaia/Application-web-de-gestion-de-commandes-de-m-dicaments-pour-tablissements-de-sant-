@@ -1,21 +1,24 @@
+import { em } from "framer-motion/client";
 import { styles } from "../styles";
 import { useState, useEffect } from "react";
 
-const Profile = ({ user, loading }) => {
+const Profile = ({ user, loading, setUser }) => {
+  // Ajout de setUser en prop
   const [isEditing, setIsEditing] = useState(false);
   const [editedData, setEditedData] = useState({});
+  const [saveLoading, setSaveLoading] = useState(false); // Loading pour le save
 
   useEffect(() => {
     console.log("User : ", user);
-  }, []);
+  }, [user]);
 
   const toggleEdit = () => {
     if (!isEditing) {
       setEditedData({
-        prenom: user.prenom,
-        nom: user.nom,
-        email: user.email || "",
+        prenom: user.prenom || "",
+        nom: user.nom || "",
         telephone: user.telephone || "",
+        email: user.email || "",
       });
     }
     setIsEditing(!isEditing);
@@ -26,31 +29,38 @@ const Profile = ({ user, loading }) => {
   };
 
   const saveChanges = async () => {
+    setSaveLoading(true);
     try {
-      const response = await fetch("/api/employes/update", {
-        method: "PUT",
+      const response = await fetch("/api/employes/me", {
+        method: "PATCH",
         credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          id: user.id,
-          ...editedData,
+          nom: editedData.nom,
+          prenom: editedData.prenom,
+          telephone: editedData.telephone
+            ? parseInt(editedData.telephone)
+            : null,
         }),
       });
 
       if (!response.ok) {
-        throw new Error("Erreur mise à jour");
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Erreur mise à jour");
       }
 
-      // Refresh user
+      // Refresh user data
       const updatedUser = await response.json();
-      setUser(updatedUser); // Optimiste update
+      setUser(updatedUser); // Mise à jour via prop
       setIsEditing(false);
       console.log("Profil mis à jour");
     } catch (error) {
       console.error("Erreur update:", error);
-      alert("Erreur lors de la mise à jour");
+      alert(`Erreur lors de la mise à jour: ${error.message}`);
+    } finally {
+      setSaveLoading(false);
     }
   };
 
@@ -63,7 +73,7 @@ const Profile = ({ user, loading }) => {
           {/* Header */}
           <div className="flex justify-between items-start mb-8 pb-6 border-b border-gray-200">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Mon profile</h1>
+              <h1 className="text-2xl font-bold text-gray-900">Mon profil</h1>
               <p className="text-gray-600 mt-1">
                 Gérez vos informations personnelles
               </p>
@@ -94,11 +104,12 @@ const Profile = ({ user, loading }) => {
                     {isEditing ? (
                       <input
                         type={field.type}
-                        value={editedData[field.key]}
+                        value={editedData[field.key] || ""}
                         onChange={(e) =>
                           handleChange(field.key, e.target.value)
                         }
-                        className="flex-1 ml-8 px-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-pigment focus:border-transparent transition-all"
+                        disabled={saveLoading}
+                        className="flex-1 ml-8 px-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-pigment focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                       />
                     ) : (
                       <p className="text-gray-900 font-medium ml-8 flex-1 text-sm">
@@ -107,7 +118,6 @@ const Profile = ({ user, loading }) => {
                     )}
                   </div>
                 ))}
-                
               </div>
             </div>
 
@@ -119,7 +129,7 @@ const Profile = ({ user, loading }) => {
                 </h2>
 
                 {user.etablissement ? (
-                  <div className="bg-linear-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-100 shadow-inner">
+                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-100 shadow-inner">
                     <div className="space-y-3">
                       <div>
                         <p className="text-xs text-cerulean-crayola font-semibold uppercase tracking-wide">
@@ -166,30 +176,33 @@ const Profile = ({ user, loading }) => {
           </div>
 
           <div className="flex gap-3 mt-8">
-                  {!isEditing ? (
-                    <button
-                      onClick={toggleEdit}
-                      className="px-8 py-2 rounded-full bg-green-pigment text-white text-sm font-semibold hover:bg-shamrock-green active:scale-95 transition-all shadow-lg"
-                    >
-                      Modifier
-                    </button>
-                  ) : (
-                    <>
-                      <button
-                        onClick={saveChanges}
-                        className="px-8 py-2rounded-full w-[410px] bg-green-pigment text-white text-sm font-semibold hover:bg-shamrock-green active:scale-95 transition-all shadow-lg rounded-full "
-                      >
-                        Enregistrer
-                      </button>
-                      <button
-                        onClick={toggleEdit}
-                        className="px-8 py-2 rounded-full bg-gray-500 text-white text-sm font-semibold hover:bg-gray-600 active:scale-95 transition-all shadow-lg"
-                      >
-                        Annuler
-                      </button>
-                    </>
-                  )}
-                </div>
+            {!isEditing ? (
+              <button
+                onClick={toggleEdit}
+                disabled={loading}
+                className="px-8 py-2 rounded-full bg-green-pigment text-white text-sm font-semibold hover:bg-shamrock-green active:scale-95 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Modifier
+              </button>
+            ) : (
+              <>
+                <button
+                  onClick={saveChanges}
+                  disabled={saveLoading}
+                  className="px-8 py-2 rounded-full w-[200px] bg-green-pigment text-white text-sm font-semibold hover:bg-shamrock-green active:scale-95 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {saveLoading ? "Sauvegarde..." : "Enregistrer"}
+                </button>
+                <button
+                  onClick={toggleEdit}
+                  disabled={saveLoading}
+                  className="px-8 py-2 rounded-full bg-gray-500 text-white text-sm font-semibold hover:bg-gray-600 active:scale-95 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Annuler
+                </button>
+              </>
+            )}
+          </div>
         </div>
       )}
     </div>
