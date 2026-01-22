@@ -9,6 +9,13 @@ export default function ReferenceDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [quantity, setQuantity] = useState(1);
+  const [isEditing, setIsEditing] = useState(false);
+
+  // États pour les modales
+  const [showPrescriptionsModal, setShowPrescriptionsModal] = useState(false);
+  const [prescriptions, setPrescriptions] = useState([]);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [addingToCart, setAddingToCart] = useState(false);
 
   useEffect(() => {
     if (!id) {
@@ -53,8 +60,74 @@ export default function ReferenceDetails() {
     fetchReference();
   }, [id]);
 
-  const increment = () => setQuantity((q) => q + 1);
-  const decrement = () => setQuantity((q) => Math.max(1, q - 1));
+  const handleQuantityChange = (newValue) => {
+    setQuantity(newValue);
+  };
+
+  const increment = () => {
+    handleQuantityChange(quantity + 1);
+  };
+
+  const decrement = () => {
+    if (quantity > 1) {
+      handleQuantityChange(quantity - 1);
+    }
+  };
+
+  // Vérifier prescriptions ET ajouter au panier
+  const checkPrescriptions = async () => {
+    try {
+      const response = await fetch(`/api/references/${id}/prescriptions`, {
+        credentials: "include",
+      });
+
+      if (!response.ok || response.status === 404) {
+        // Aucune prescription → ajout direct
+        addToCart();
+        return;
+      }
+
+      const data = await response.json();
+
+      if (data && data.length > 0) {
+        // Prescriptions présentes → popup
+        setPrescriptions(data);
+        setShowPrescriptionsModal(true);
+      } else {
+        // Liste vide → ajout direct
+        addToCart();
+      }
+    } catch (err) {
+      // Erreur → ajout direct (fail safe)
+      console.error("Erreur prescriptions:", err);
+      addToCart();
+    }
+  };
+
+  // Ajouter au panier
+  const addToCart = async () => {
+    setAddingToCart(true);
+    try {
+      const response = await fetch("/api/commandes/panier/lignes", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cip: parseInt(id),
+          quantite: quantity,
+        }),
+      });
+
+      if (!response.ok) throw new Error("Erreur ajout panier");
+
+      setShowSuccessModal(true);
+      setQuantity(1); // Reset quantité
+    } catch (err) {
+      console.error("Erreur ajout panier:", err);
+    } finally {
+      setAddingToCart(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -162,16 +235,44 @@ export default function ReferenceDetails() {
               <div className="flex items-center bg-gray-100 rounded-full">
                 <button
                   onClick={decrement}
-                  className="w-10 h-10 flex items-center justify-center rounded-full text-lg font-bold text-gray-600 hover:bg-gray-200 transition-all"
+                  className="w-10 h-10 flex hover:cursor-pointer items-center justify-center rounded-full text-lg font-bold text-gray-600 hover:bg-gray-200 transition-all"
                 >
                   −
                 </button>
-                <span className="w-10 text-center font-semibold text-gray-800">
-                  {quantity}
-                </span>
+
+                {/* Input éditable ou span */}
+                {isEditing ? (
+                  <input
+                    type="number"
+                    min="1"
+                    defaultValue={quantity}
+                    onBlur={(e) => {
+                      const newValue = parseInt(e.target.value) || 1;
+                      handleQuantityChange(newValue);
+                      setIsEditing(false);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        const newValue = parseInt(e.target.value) || 1;
+                        handleQuantityChange(newValue);
+                        setIsEditing(false);
+                      }
+                    }}
+                    autoFocus
+                    className="w-10 text-center font-semibold text-gray-800 bg-transparent border-0 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded focus:bg-white text-sm"
+                  />
+                ) : (
+                  <button
+                    onClick={() => setIsEditing(true)}
+                    className="w-10 text-center font-semibold text-gray-800 hover:bg-gray-200 px-2 py-2 transition-all hover:cursor-pointer"
+                  >
+                    {quantity}
+                  </button>
+                )}
+
                 <button
                   onClick={increment}
-                  className="w-10 h-10 flex items-center justify-center rounded-full text-lg font-bold text-gray-600 hover:bg-gray-200 transition-all"
+                  className="w-10 h-10 flex hover:cursor-pointer items-center justify-center rounded-full text-lg font-bold text-gray-600 hover:bg-gray-200 transition-all"
                 >
                   +
                 </button>
@@ -179,16 +280,129 @@ export default function ReferenceDetails() {
 
               {/* bouton panier */}
               <button
-                type="button"
-                disabled={reference.stockPhysique === 0}
-                className="px-8 py-2 rounded-full bg-green-pigment text-white text-sm font-semibold disabled:bg-gray-400 disabled:cursor-not-allowed hover:bg-shamrock-green active:scale-95 transition-all shadow-lg"
+                onClick={checkPrescriptions}
+                disabled={addingToCart}
+                className="px-8 py-2 rounded-full bg-green-pigment text-white text-sm font-semibold disabled:bg-gray-400 hover:cursor-pointer hover:bg-shamrock-green active:scale-95 transition-all shadow-lg"
               >
-                Ajouter {quantity} au panier
+                {addingToCart ? "Ajout..." : `Ajouter ${quantity} au panier`}
               </button>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Modal prescriptions */}
+      {showPrescriptionsModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl max-h-[80vh] overflow-y-auto">
+            <div className="flex items-start gap-3 mb-6">
+              <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg
+                  className="w-6 h-6 text-blue-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">
+                  Prescriptions requises
+                </h2>
+                <p className="text-gray-600 text-sm mt-1">
+                  Consultez les conditions pour {quantity} unité(s)
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3 mb-6">
+              {prescriptions.map((prescription, index) => (
+                <div
+                  key={index}
+                  className="flex items-start gap-3 p-3 bg-gray-50 rounded-xl"
+                >
+                  <div className="w-5 h-5 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <svg
+                      className="w-3 h-3 text-blue-600"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </div>
+                  <p className="text-sm text-gray-900">
+                    {prescription.condition}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex gap-3 pt-4 border-t border-gray-200">
+              <button
+                onClick={() => setShowPrescriptionsModal(false)}
+                className="flex-1 px-6 py-3 text-sm rounded-2xl border-2 border-gray-200 text-gray-700 font-semibold hover:bg-gray-50 hover:border-gray-300 transition-all"
+              >
+                Annuler
+              </button>
+              <button
+                onClick={() => {
+                  setShowPrescriptionsModal(false);
+                  addToCart();
+                }}
+                disabled={addingToCart}
+                className="flex-1 px-6 py-3 text-sm rounded-2xl bg-green-pigment text-white font-semibold hover:bg-shamrock-green active:scale-[0.98] transition-all disabled:opacity-50"
+              >
+                Confirmer & Ajouter
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal succès */}
+      {showSuccessModal && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-3xl p-8 w-full max-w-sm shadow-2xl text-center">
+            <div className="w-20 h-20 mx-auto mb-6 bg-green-100 rounded-3xl flex items-center justify-center">
+              <svg
+                className="w-12 h-12 text-green-pigment"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+            </div>
+            <h3 className="text-2xl font-bold text-gray-900 mb-2">
+              Ajouté au panier !
+            </h3>
+            <p className="text-gray-600 mb-8">
+              {quantity} x {reference.libelleReference.slice(0, 50)}...
+            </p>
+            <button
+              onClick={() => setShowSuccessModal(false)}
+              className="w-full px-6 py-3 bg-green-pigment text-white rounded-2xl font-semibold hover:bg-shamrock-green transition-all shadow-lg"
+            >
+              Continuer
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

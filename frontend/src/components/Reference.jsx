@@ -1,68 +1,31 @@
-import { useState } from "react";
+import { StockBadge } from "./StockBadge";
 
-export const Reference = ({ nom, prix, stockPhysique, stockLogique }) => {
-  const [adding, setAdding] = useState(false);
-
-  const handleAddToCart = async (e) => {
-    e.stopPropagation();
-    if (adding) return;
-
-    setAdding(true);
-    try {
-      // TODO: Remplacer par vraie API
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      alert("Ajouté au panier !");
-    } catch (error) {
-      console.error("Erreur ajout panier:", error);
-    } finally {
-      setAdding(false);
-    }
-  };
-
-  const stockDispo = stockPhysique || 0;
-  const isInStock = stockDispo > 0;
-  const stockClass = isInStock
-    ? "bg-green-100 text-green-800 border-green-200"
-    : "bg-gray-100 text-gray-600 border-gray-200";
+export const Reference = ({ nom, prix, stockPhysique }) => {
+  const isPromo = false; // placeholder si un jour tu ajoutes des promos
 
   return (
-    <div className="flex flex-col h-full">
-      {/* Nom et description */}
-      <div className="mb-2 h-2/3">
-        <h3 className="font-semibold text-gray-900 text-sm leading-tight line-clamp-3 mb-2 group-hover:text-green-pigment transition-colors">
+    <div className="flex flex-col h-full rounded-2xl bg-white/80 border border-gray-200 shadow-sm group hover:shadow-xl hover:border-green-pigment hover:bg-white transition-all duration-200 py-4 px-2">
+        <h3 className="font-semibold text-gray-900 text-sm leading-snug line-clamp-3 group-hover:text-green-pigment transition-colors">
           {nom}
         </h3>
 
-        {/* Stocks */}
-        {/* {(stockPhysique !== undefined || stockLogique !== undefined) && (
-          <div className="flex gap-2 mb-3">
-            <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold border ${stockClass}`}>
-              Stock: {stockPhysique ?? 0}
+      {/* Footer / prix */}
+      <div className="mt-auto pt-2 border-gray-100 ">
+        <div className="m-1 flex items-center justify-between gap-2">
+          <StockBadge stock={stockPhysique} />
+          {isPromo && (
+            <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-700 border border-red-200 uppercase tracking-wide">
+              Promo
             </span>
-            {stockLogique !== undefined && (
-              <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border-blue-200">
-                Logique: {stockLogique}
-              </span>
-            )}
-          </div>
-        )} */}
-      </div>
-
-      {/* Prix */}
-      <div className="mb-3">
-        <div className="text-sm font-bold text-blue-jeans">
-          {prix?.toFixed(2)} €
+          )}
+        </div>
+        <div className="flex flex-row gap-3 items-center ">
+          <span className="text-xs text-gray-500">Prix unitaire</span>
+          <span className="text-sm font-bold text-green-pigment">
+            {prix?.toFixed(2)} €
+          </span>
         </div>
       </div>
-
-      {/* Bouton action */}
-      <button
-        onClick={handleAddToCart}
-        disabled={!isInStock || adding}
-        className="px-8 py-2 rounded-full bg-green-pigment text-white text-sm  disabled:bg-gray-400 disabled:cursor-not-allowed hover:bg-shamrock-green active:scale-95 transition-all shadow-lg"
-      >
-        Ajouter
-      </button>
     </div>
   );
 };

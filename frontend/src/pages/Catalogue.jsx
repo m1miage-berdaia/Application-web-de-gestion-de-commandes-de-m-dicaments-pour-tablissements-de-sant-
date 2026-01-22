@@ -310,7 +310,7 @@ export default function Catalogue() {
                     to={`/reference/${ref.cip}`}
                     className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-1 block"
                   >
-                    <div className="bg-linear-to-br from-gray-50 to-gray-100 rounded-2xl p-3 border border-gray-200 hover:border-green-200 hover:bg-green-50 group-hover:shadow-2xl h-full">
+                    <div className="bg-linear-to-br from-gray-50 to-gray-100 rounded-2xl p-2 border border-gray-200 hover:border-green-200 hover:bg-green-50 group-hover:shadow-2xl h-full">
                       <Reference
                         nom={ref.libelleReference}
                         prix={ref.prix}

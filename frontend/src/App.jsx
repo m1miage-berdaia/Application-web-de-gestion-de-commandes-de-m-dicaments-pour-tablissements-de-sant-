@@ -37,7 +37,7 @@ function App() {
           <Route path="/panier" element={<Panier />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/commandes" element={<Commandes user={user}/>} />
-          <Route path="/commandes/:id" element={<CommandeDetails />} />
+          <Route path="/commandes/:id" element={<CommandeDetails user={user} />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </Suspense>
