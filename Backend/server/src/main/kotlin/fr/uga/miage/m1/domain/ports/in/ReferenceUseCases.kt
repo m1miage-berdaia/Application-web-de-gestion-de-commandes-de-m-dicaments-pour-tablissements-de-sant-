@@ -8,14 +8,17 @@ import reactor.core.publisher.Mono
 
 interface ReferenceUseCases {
     fun getAllReferences(page: Int, size: Int): Mono<Page<Reference>>
+
     fun getReferenceDetail(cip: Long): Mono<ReferenceDetail>
+
     fun getPrescriptionsByCip(cip: Long): Mono<List<Prescription>>
+
     fun searchReferences(
-        q: String,
+        query: String,
         page: Int,
         size: Int,
-        generique: Boolean,
-        horsStock: Boolean,
-        disponible: Boolean
+        isGeneric: Boolean,
+        outOfStock: Boolean,
+        available: Boolean
     ): Mono<Page<Reference>>
 }

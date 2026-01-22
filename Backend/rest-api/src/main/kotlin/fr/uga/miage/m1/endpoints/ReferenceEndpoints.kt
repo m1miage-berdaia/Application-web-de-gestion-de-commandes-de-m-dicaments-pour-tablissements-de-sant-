@@ -4,6 +4,7 @@ import fr.uga.miage.m1.responses.PageResponse
 import fr.uga.miage.m1.responses.PrescriptionResponse
 import fr.uga.miage.m1.responses.ReferenceDetailResponse
 import fr.uga.miage.m1.responses.ReferenceResponse
+import fr.uga.miage.m1.responses.ReferenceSearchResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.responses.ApiResponse
@@ -12,7 +13,6 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import reactor.core.publisher.Mono
-import fr.uga.miage.m1.responses.ReferenceSearchResponse
 
 @Tag(
     name = "Références",
@@ -73,11 +73,17 @@ interface ReferenceEndpoints {
 
     @GetMapping("/search")
     fun search(
-        @RequestParam(required = false) q: String?,
-        @RequestParam(defaultValue = "false") generique: Boolean,
-        @RequestParam(defaultValue = "false") horsStock: Boolean,
-        @RequestParam(defaultValue = "false") disponible: Boolean,
+        @Parameter(description = "Texte de recherche")
+        @RequestParam(required = false) query: String?,
+        @Parameter(description = "Filtrer uniquement les génériques")
+        @RequestParam(defaultValue = "false") isGeneric: Boolean,
+        @Parameter(description = "Filtrer uniquement hors stock")
+        @RequestParam(defaultValue = "false") outOfStock: Boolean,
+        @Parameter(description = "Filtrer uniquement disponibles")
+        @RequestParam(defaultValue = "false") available: Boolean,
+        @Parameter(description = "Numéro de page")
         @RequestParam(defaultValue = "0") page: Int,
+        @Parameter(description = "Taille de la page")
         @RequestParam(defaultValue = "20") size: Int
     ): Mono<ResponseEntity<List<ReferenceSearchResponse>>>
 }

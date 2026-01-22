@@ -1,15 +1,16 @@
 package fr.uga.miage.m1.adapters.out.jpa
 
+import fr.uga.miage.m1.common.extensions.orElseThrow
 import fr.uga.miage.m1.domain.models.Employe
 import fr.uga.miage.m1.domain.models.EmployeInfo
 import fr.uga.miage.m1.domain.ports.out.EmployeRepositoryPort
+import fr.uga.miage.m1.exeptions.rest.EmployeNotFoundException
 import fr.uga.miage.m1.exeptions.rest.EtablissementNotFoundException
 import fr.uga.miage.m1.mappers.EmployeMapper
 import fr.uga.miage.m1.models.EmployeEntity
 import fr.uga.miage.m1.models.EtablissementEntity
 import org.springframework.stereotype.Component
 import reactor.core.publisher.Mono
-import fr.uga.miage.m1.exeptions.rest.EmployeNotFoundException
 
 @Component
 class EmployeRepositoryAdapter(
@@ -20,17 +21,17 @@ class EmployeRepositoryAdapter(
 
     override fun save(employe: Employe): Mono<Employe> {
         return etablissementRepo.findById<EtablissementEntity>(employe.etablissementSiret)
-            .switchIfEmpty(Mono.error(EtablissementNotFoundException(employe.etablissementSiret)))
+            .orElseThrow { EtablissementNotFoundException(employe.etablissementSiret) }
             .flatMap { etab ->
                 val entityToSave = with(mapper) { employe.toEntity(etab) }
                 jpaEmployeRepository.save<EmployeEntity>(entityToSave)
             }
-            .map { savedEntity -> with(mapper) { savedEntity.toDomain() } }
+            .map { with(mapper) { it.toDomain() } }
     }
 
     override fun findByEmail(email: String): Mono<Employe> {
         return jpaEmployeRepository.findByEmail(email)
-            .map { entity -> with(mapper) { entity.toDomain() } }
+            .map { with(mapper) { it.toDomain() } }
     }
 
     override fun existsByEmail(email: String): Mono<Boolean> {
@@ -39,7 +40,7 @@ class EmployeRepositoryAdapter(
 
     override fun findInfoByEmail(email: String): Mono<EmployeInfo> {
         return jpaEmployeRepository.findByEmailWithEtablissement(email)
-            .map { entity -> with(mapper) { entity.toEmployeInfo() } }
+            .map { with(mapper) { it.toEmployeInfo() } }
     }
 
     override fun updateInfoByEmail(
@@ -48,30 +49,25 @@ class EmployeRepositoryAdapter(
         prenom: String?,
         telephone: Int?
     ): Mono<EmployeInfo> {
-
         return jpaEmployeRepository.findByEmailWithEtablissement(email)
-            .switchIfEmpty(Mono.error(EmployeNotFoundException(email)))
-            .flatMap { entity ->
-
-                nom?.trim()?.takeIf { it.isNotEmpty() }?.let {
-                    entity.nomEmploye = it
-                }
-
-                prenom?.trim()?.takeIf { it.isNotEmpty() }?.let {
-                    entity.prenomEmploye = it
-                }
-
-                telephone?.let {
-                    entity.telephone = it
-                }
-
-
-                Mono.just(entity)
+            .orElseThrow { EmployeNotFoundException(email) }
+            .map { entity ->
+                applyUpdates(entity, nom, prenom, telephone)
+                entity
             }
-            .map { mapper.run { it.toEmployeInfo() } }
+            .map { with(mapper) { it.toEmployeInfo() } }
     }
 
+    private fun applyUpdates(
+        entity: EmployeEntity,
+        nom: String?,
+        prenom: String?,
+        telephone: Int?
+    ) {
+        nom?.takeIfNotBlank()?.let { entity.nomEmploye = it }
+        prenom?.takeIfNotBlank()?.let { entity.prenomEmploye = it }
+        telephone?.let { entity.telephone = it }
+    }
 
-
-
+    private fun String.takeIfNotBlank(): String? = trim().takeIf { it.isNotEmpty() }
 }

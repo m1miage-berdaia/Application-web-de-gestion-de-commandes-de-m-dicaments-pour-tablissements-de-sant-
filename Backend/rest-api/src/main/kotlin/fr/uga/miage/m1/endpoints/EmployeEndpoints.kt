@@ -45,7 +45,7 @@ interface EmployeEndpoints {
     @PatchMapping("/me")
     fun updateMyInfo(
         @AuthenticationPrincipal userDetails: UserDetails,
-        @Valid @RequestBody req: UpdateEmployeRequest
+        @Valid @RequestBody request: UpdateEmployeRequest
     ): Mono<ResponseEntity<EmployeInfoResponse>>
 
 }

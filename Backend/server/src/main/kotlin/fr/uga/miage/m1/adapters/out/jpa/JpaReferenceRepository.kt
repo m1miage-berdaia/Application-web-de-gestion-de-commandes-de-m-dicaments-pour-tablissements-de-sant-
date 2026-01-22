@@ -51,20 +51,16 @@ interface JpaReferenceRepository : ReactiveJpaRepository<ReferenceEntity, Long> 
             JOIN SPECIALITE_ENTITY s ON s.CIS = r.CIS
             WHERE
                 (
-                    :q IS NULL OR :q = ''
-                    OR CONTAINS(r.LIBELLE_REFERENCE, :q) > 0
-                    OR CONTAINS(s.DESCRIPTION, :q) > 0
-                    OR CONTAINS(s.FORME_PHARMACEUTIQUE, :q) > 0
-                    OR CONTAINS(s.VOIE_D_ADMINISTRATION, :q) > 0
+                    :query IS NULL OR :query = ''
+                    OR CONTAINS(r.LIBELLE_REFERENCE, :query) > 0
+                    OR CONTAINS(s.DESCRIPTION, :query) > 0
+                    OR CONTAINS(s.FORME_PHARMACEUTIQUE, :query) > 0
+                    OR CONTAINS(s.VOIE_D_ADMINISTRATION, :query) > 0
                 )
+                AND (:isGeneric = 0 OR s.TYPE_GENERIQUE <> 0)
+                AND (:outOfStock = 0 OR r.STOCK_PHYSIQUE = 0)
                 AND (
-                    :generique = 0 OR s.TYPE_GENERIQUE <> 0
-                )
-                AND (
-                    :horsStock = 0 OR r.STOCK_PHYSIQUE = 0
-                )
-                AND (
-                    :disponible = 0 OR NOT EXISTS (
+                    :available = 0 OR NOT EXISTS (
                         SELECT 1
                         FROM INDISPONIBILITE_ENTITY i
                         WHERE i.CIS = s.CIS
@@ -76,10 +72,10 @@ interface JpaReferenceRepository : ReactiveJpaRepository<ReferenceEntity, Long> 
         WHERE rn > :offset AND rn <= :limit
     """, nativeQuery = true)
     fun searchPaginated(
-        @Param("q") q: String?,
-        @Param("generique") generique: Int,
-        @Param("horsStock") horsStock: Int,
-        @Param("disponible") disponible: Int,
+        @Param("query") query: String?,
+        @Param("isGeneric") isGeneric: Int,
+        @Param("outOfStock") outOfStock: Int,
+        @Param("available") available: Int,
         @Param("offset") offset: Long,
         @Param("limit") limit: Long
     ): Flux<ReferenceEntity>
@@ -90,27 +86,25 @@ interface JpaReferenceRepository : ReactiveJpaRepository<ReferenceEntity, Long> 
         JOIN SPECIALITE_ENTITY s ON s.CIS = r.CIS
         WHERE
             (
-                :q IS NULL OR :q = ''
-                OR CONTAINS(r.LIBELLE_REFERENCE, :q) > 0
-                OR CONTAINS(s.DESCRIPTION, :q) > 0
-                OR CONTAINS(s.FORME_PHARMACEUTIQUE, :q) > 0
-                OR CONTAINS(s.VOIE_D_ADMINISTRATION, :q) > 0
+                :query IS NULL OR :query = ''
+                OR CONTAINS(r.LIBELLE_REFERENCE, :query) > 0
+                OR CONTAINS(s.DESCRIPTION, :query) > 0
+                OR CONTAINS(s.FORME_PHARMACEUTIQUE, :query) > 0
+                OR CONTAINS(s.VOIE_D_ADMINISTRATION, :query) > 0
             )
-            AND (:generique = 0 OR s.TYPE_GENERIQUE <> 0)
-            AND (:horsStock = 0 OR r.STOCK_PHYSIQUE = 0)
+            AND (:isGeneric = 0 OR s.TYPE_GENERIQUE <> 0)
+            AND (:outOfStock = 0 OR r.STOCK_PHYSIQUE = 0)
             AND (
-                :disponible = 0 OR NOT EXISTS (
+                :available = 0 OR NOT EXISTS (
                     SELECT 1 FROM INDISPONIBILITE_ENTITY i
                     WHERE i.CIS = s.CIS
                 )
             )
     """, nativeQuery = true)
     fun countSearch(
-        @Param("q") q: String?,
-        @Param("generique") generique: Int,
-        @Param("horsStock") horsStock: Int,
-        @Param("disponible") disponible: Int
+        @Param("query") query: String?,
+        @Param("isGeneric") isGeneric: Int,
+        @Param("outOfStock") outOfStock: Int,
+        @Param("available") available: Int
     ): Mono<Long>
 }
-
-

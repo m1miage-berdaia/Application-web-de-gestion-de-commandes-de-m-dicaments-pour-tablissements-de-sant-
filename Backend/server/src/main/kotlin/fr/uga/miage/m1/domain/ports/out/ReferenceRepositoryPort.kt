@@ -10,15 +10,18 @@ import reactor.core.publisher.Mono
 
 interface ReferenceRepositoryPort {
     fun findAll(pageable: Pageable): Mono<Page<Reference>>
+
     fun findById(cip: Long): Mono<ReferenceDetail>
+
     fun findPrescriptionsByCip(cip: Long): Mono<List<Prescription>>
+
     fun findReferenceByCip(cip: Long): Mono<ReferenceSimple>
+
     fun search(
-        q: String?,
-        generique: Boolean,
-        horsStock: Boolean,
-        disponible: Boolean,
+        query: String?,
+        isGeneric: Boolean,
+        outOfStock: Boolean,
+        available: Boolean,
         pageable: Pageable
     ): Mono<Page<Reference>>
-
 }

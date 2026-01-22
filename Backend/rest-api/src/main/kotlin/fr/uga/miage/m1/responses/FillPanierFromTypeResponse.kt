@@ -12,5 +12,5 @@ data class LigneCopiedInfo(
     val cip: Long,
     val nomReference: String,
     val quantite: Int,
-    val action: String // "ADDED" or "UPDATED"
+    val action: String
 )

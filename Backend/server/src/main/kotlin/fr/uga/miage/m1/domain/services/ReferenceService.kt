@@ -1,5 +1,6 @@
 package fr.uga.miage.m1.domain.services
 
+import fr.uga.miage.m1.common.extensions.orElseThrow
 import fr.uga.miage.m1.domain.models.Prescription
 import fr.uga.miage.m1.domain.models.Reference
 import fr.uga.miage.m1.domain.models.ReferenceDetail
@@ -21,32 +22,32 @@ class ReferenceService(
         return referenceRepository.findAll(pageable)
     }
 
-    override fun getReferenceDetail(cip: Long): Mono<ReferenceDetail> =
-        referenceRepository.findById(cip)
-            .switchIfEmpty(Mono.error(ReferenceNotFoundException(cip)))
+    override fun getReferenceDetail(cip: Long): Mono<ReferenceDetail> {
+        return referenceRepository.findById(cip)
+            .orElseThrow { ReferenceNotFoundException(cip) }
+    }
 
-    override fun getPrescriptionsByCip(cip: Long): Mono<List<Prescription>> =
-        referenceRepository.findPrescriptionsByCip(cip)
-            .switchIfEmpty(Mono.error(ReferenceNotFoundException(cip)))
+    override fun getPrescriptionsByCip(cip: Long): Mono<List<Prescription>> {
+        return referenceRepository.findPrescriptionsByCip(cip)
+            .orElseThrow { ReferenceNotFoundException(cip) }
+    }
 
     override fun searchReferences(
-        q: String,
+        query: String,
         page: Int,
         size: Int,
-        generique: Boolean,
-        horsStock: Boolean,
-        disponible: Boolean
+        isGeneric: Boolean,
+        outOfStock: Boolean,
+        available: Boolean
     ): Mono<Page<Reference>> {
-
         val pageable = PageRequest.of(page, size)
 
         return referenceRepository.search(
-            q = q,
-            generique = generique,
-            horsStock = horsStock,
-            disponible = disponible,
+            query = query,
+            isGeneric = isGeneric,
+            outOfStock = outOfStock,
+            available = available,
             pageable = pageable
         )
     }
-
 }

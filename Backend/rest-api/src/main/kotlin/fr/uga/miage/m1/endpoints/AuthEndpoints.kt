@@ -3,12 +3,10 @@ package fr.uga.miage.m1.endpoints
 import fr.uga.miage.m1.request.LoginRequest
 import fr.uga.miage.m1.request.RegisterRequest
 import fr.uga.miage.m1.responses.AuthResponse
-import fr.uga.miage.m1.responses.MessageResponse
 import fr.uga.miage.m1.responses.RegisterResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
-import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.ResponseEntity
@@ -34,7 +32,7 @@ interface AuthEndpoints {
         ]
     )
     @PostMapping("/register")
-    fun register(@Valid @RequestBody req: RegisterRequest): Mono<ResponseEntity<RegisterResponse>>
+    fun register(@Valid @RequestBody request: RegisterRequest): Mono<ResponseEntity<RegisterResponse>>
 
     @Operation(
         summary = "Connexion (login)",
@@ -47,7 +45,7 @@ interface AuthEndpoints {
         ]
     )
     @PostMapping("/login")
-    fun login(@Valid @RequestBody req: LoginRequest): Mono<ResponseEntity<AuthResponse>>
+    fun login(@Valid @RequestBody request: LoginRequest): Mono<ResponseEntity<AuthResponse>>
 
     @Operation(summary = "Déconnexion (logout)")
     @ApiResponses(

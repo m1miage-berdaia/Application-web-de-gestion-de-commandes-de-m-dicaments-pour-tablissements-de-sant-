@@ -1,5 +1,6 @@
 package fr.uga.miage.m1.mappers
 
+import fr.uga.miage.m1.common.Constants
 import fr.uga.miage.m1.domain.models.*
 import fr.uga.miage.m1.models.CommandeEntity
 import fr.uga.miage.m1.models.LigneCommandeEntity
@@ -97,27 +98,28 @@ class CommandeMapper {
         )
     )
 
-    fun Page<CommandeWithEmploye>.toPageWithEmployeResponse(): PageResponse<CommandeWithEmployeResponse> = PageResponse(
-        content = content.map { it.toResponse() },
-        pageNumber = number,
-        pageSize = size,
-        totalElements = totalElements,
-        totalPages = totalPages,
-        last = isLast
-    )
+    fun Page<CommandeWithEmploye>.toPageWithEmployeResponse(): PageResponse<CommandeWithEmployeResponse> =
+        PageResponse(
+            content = content.map { it.toResponse() },
+            pageNumber = number,
+            pageSize = size,
+            totalElements = totalElements,
+            totalPages = totalPages,
+            last = isLast
+        )
+
     fun FillPanierResult.toResponse(): FillPanierFromTypeResponse = FillPanierFromTypeResponse(
-        message = "Panier rempli avec succès depuis le type '${commandeTypeNom}'",
+        message = Constants.Messages.CART_FILLED_FROM_TYPE.format(commandeTypeNom),
         nPanier = nPanier,
         commandeTypeId = commandeTypeId,
         commandeTypeNom = commandeTypeNom,
-        lignesCopiees = lignesCopiees.map {
+        lignesCopiees = lignesCopiees.map { copiedLine ->
             LigneCopiedInfo(
-                cip = it.cip,
-                nomReference = it.nomReference,
-                quantite = it.quantite,
-                action = it.action
+                cip = copiedLine.cip,
+                nomReference = copiedLine.nomReference,
+                quantite = copiedLine.quantite,
+                action = copiedLine.action
             )
         }
     )
-
 }
