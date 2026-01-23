@@ -204,7 +204,7 @@ class CommandeService(
                         val ligneIds = lignesValidees.map { it.idLigneCommande }
 
                         livraisonRepository.createLivraison(dateLivraison, ligneIds)
-                            .flatMap { livraisonId ->
+                            .flatMap { _ ->
                                 commandeRepository.updateCommandeEtat(panier.nCommande, "EN_COURS")
                                     .thenReturn(
                                         ValidatePanierResult(

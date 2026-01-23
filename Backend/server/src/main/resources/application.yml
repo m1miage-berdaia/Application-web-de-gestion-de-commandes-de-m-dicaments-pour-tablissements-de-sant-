@@ -13,7 +13,7 @@ spring:
           jdbc:
             url: jdbc:oracle:thin:@im2ag-oracle.univ-grenoble-alpes.fr:1521/m1miage
             user: ${DATABASE_USERNAME:berdaia}
-            password: ${DATABASE_PASSWORD:578e397775}
+            password: ${DATABASE_PASSWORD:578e39775}
 
       hibernate:
         dialect: org.hibernate.dialect.OracleDialect

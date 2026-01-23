@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: pc_project_test
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+
+  jpa:
+    database-platform: org.hibernate.dialect.OracleDialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      jakarta:
+        persistence:
+          jdbc:
+            url: jdbc:oracle:thin:@129.88.212.122:4208/FREEPDB1
+            user: appuser
+            password: pass123
+
+      hibernate:
+        dialect: org.hibernate.dialect.OracleDialect
+        default_schema: APPUSER
+        format_sql: false
+        show_sql: false

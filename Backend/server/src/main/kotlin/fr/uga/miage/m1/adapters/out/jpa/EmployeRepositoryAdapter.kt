@@ -61,16 +61,4 @@ class EmployeRepositoryAdapter(
     }
 
 
-    private fun applyUpdates(
-        entity: EmployeEntity,
-        nom: String?,
-        prenom: String?,
-        telephone: Int?
-    ) {
-        nom?.takeIfNotBlank()?.let { entity.nomEmploye = it }
-        prenom?.takeIfNotBlank()?.let { entity.prenomEmploye = it }
-        telephone?.let { entity.telephone = it }
-    }
-
-    private fun String.takeIfNotBlank(): String? = trim().takeIf { it.isNotEmpty() }
 }

@@ -22,13 +22,13 @@ interface JpaEmployeRepository : ReactiveJpaRepository<EmployeEntity, Long> {
     @Modifying
     @Query(
         value = """
-            UPDATE EMPLOYE_ENTITY
-            SET
-                NOM_EMPLOYE = COALESCE(:nom, NOM_EMPLOYE),
-                PRENOM_EMPLOYE = COALESCE(:prenom, PRENOM_EMPLOYE),
-                TELEPHONE = COALESCE(:telephone, TELEPHONE)
-            WHERE EMAIL = :email
-        """,
+        UPDATE EMPLOYE_ENTITY
+        SET
+            NOM_EMPLOYE    = NVL(:nom, NOM_EMPLOYE),
+            PRENOM_EMPLOYE = NVL(:prenom, PRENOM_EMPLOYE),
+            TELEPHONE     = NVL(:telephone, TELEPHONE)
+        WHERE EMAIL = :email
+    """,
         nativeQuery = true
     )
 

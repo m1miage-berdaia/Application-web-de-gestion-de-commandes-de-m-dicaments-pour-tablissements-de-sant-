@@ -2,7 +2,6 @@ package fr.uga.miage.m1.adapters.`in`.web
 
 import fr.uga.miage.m1.common.Constants
 import fr.uga.miage.m1.common.extensions.mapToOkResponse
-import fr.uga.miage.m1.common.extensions.toOkResponse
 import fr.uga.miage.m1.domain.ports.`in`.LigneCommandeUseCases
 import fr.uga.miage.m1.endpoints.LigneCommandeEndpoints
 import fr.uga.miage.m1.request.UpdateLigneQuantiteRequest
