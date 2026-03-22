@@ -46,9 +46,7 @@ Le projet est basé sur une **architecture hexagonale (Ports & Adapters)** combi
 - Stock physique vs logique
 - Alertes de restock (< 100 unités)
 
-### 📊 (Bonus)
-- Statistiques sur commandes
-- Analyse des données
+
 
 ---
 
@@ -103,9 +101,11 @@ Le projet utilise **SonarQube** pour :
 ```bash
 cd backend
 ./mvnw spring-boot:run
+```
 
 ### 🔹 Frontend
 ```bash
 cd frontend
 npm install
 npm start
+```
